@@ -15,7 +15,7 @@ jobs:
       - name: setup gradle
         uses: gradle/actions/setup-gradle@v5
         with:
-          gradle-version: '9.8.2'
+          gradle-version: '8.14.3'
       - name: build
         run: gradle build --stacktrace
       - name: upload jar
