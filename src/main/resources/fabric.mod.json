@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "cursedtech",
+  "version": "${version}",
+  "name": "Jujutsu: Cursed Techniques",
+  "description": "Магическая битва: проклятые техники. Персонажи Годжо, Сукуна, Мэгуми и Юдзи, 18 техник, расширения территории, радиальное меню, катаны и босс Дзёго.",
+  "authors": ["notnyashka"],
+  "contact": {},
+  "license": "MIT",
+  "icon": "assets/cursedtech/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.cursedtech.CursedTech"],
+    "client": ["com.cursedtech.client.CursedTechClient"]
+  },
+  "mixins": [
+    { "config": "cursedtech.client.mixins.json", "environment": "client" }
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

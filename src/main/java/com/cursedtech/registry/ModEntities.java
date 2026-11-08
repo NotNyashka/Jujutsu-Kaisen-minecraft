@@ -1,0 +1,38 @@
+package com.cursedtech.registry;
+
+import com.cursedtech.CursedTech;
+import com.cursedtech.entity.CursedSpiritEntity;
+import com.cursedtech.entity.JogoEntity;
+import com.cursedtech.entity.TechniqueProjectileEntity;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.SpawnGroup;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+
+public final class ModEntities {
+    public static final EntityType<TechniqueProjectileEntity> TECHNIQUE = Registry.register(Registries.ENTITY_TYPE,
+        CursedTech.id("technique"),
+        EntityType.Builder.<TechniqueProjectileEntity>create(TechniqueProjectileEntity::new, SpawnGroup.MISC)
+            .dimensions(0.6f, 0.6f).maxTrackingRange(10).trackingTickInterval(1).makeFireImmune()
+            .build("technique"));
+
+    public static final EntityType<CursedSpiritEntity> CURSED_SPIRIT = Registry.register(Registries.ENTITY_TYPE,
+        CursedTech.id("cursed_spirit"),
+        EntityType.Builder.<CursedSpiritEntity>create(CursedSpiritEntity::new, SpawnGroup.MONSTER)
+            .dimensions(0.7f, 2.1f).maxTrackingRange(8)
+            .build("cursed_spirit"));
+
+    public static final EntityType<JogoEntity> JOGO = Registry.register(Registries.ENTITY_TYPE,
+        CursedTech.id("jogo"),
+        EntityType.Builder.<JogoEntity>create(JogoEntity::new, SpawnGroup.MONSTER)
+            .dimensions(0.95f, 3.0f).maxTrackingRange(10).makeFireImmune()
+            .build("jogo"));
+
+    private ModEntities() {}
+
+    public static void init() {
+        FabricDefaultAttributeRegistry.register(CURSED_SPIRIT, CursedSpiritEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(JOGO, JogoEntity.createAttributes());
+    }
+}
