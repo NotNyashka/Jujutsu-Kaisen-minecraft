@@ -2,6 +2,10 @@ package com.cursedtech.client;
 
 import com.cursedtech.client.fx.FxManager;
 import com.cursedtech.client.fx.ScreenShake;
+import com.cursedtech.client.particle.ShadowParticle;
+import com.cursedtech.client.particle.SparkParticle;
+import com.cursedtech.client.render.DivineDogModel;
+import com.cursedtech.client.render.DivineDogRenderer;
 import com.cursedtech.client.render.JogoRenderer;
 import com.cursedtech.client.render.SpiritRenderer;
 import com.cursedtech.client.render.TechniqueProjectileRenderer;
@@ -13,11 +17,15 @@ import com.cursedtech.net.FxPayload;
 import com.cursedtech.net.OpenSelectPayload;
 import com.cursedtech.net.SyncPayload;
 import com.cursedtech.registry.ModEntities;
+import com.cursedtech.registry.ModParticles;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.particle.v1.FabricSpriteProvider;
+import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
@@ -52,6 +60,10 @@ public class CursedTechClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.TECHNIQUE, TechniqueProjectileRenderer::new);
         EntityRendererRegistry.register(ModEntities.CURSED_SPIRIT, SpiritRenderer::new);
         EntityRendererRegistry.register(ModEntities.JOGO, JogoRenderer::new);
+        EntityModelLayerRegistry.registerModelLayer(DivineDogModel.LAYER, DivineDogModel::getTexturedModelData);
+        EntityRendererRegistry.register(ModEntities.DIVINE_DOG, DivineDogRenderer::new);
+        ParticleFactoryRegistry.getInstance().register(ModParticles.SHADOW, (FabricSpriteProvider sprites) -> new ShadowParticle.Factory(sprites));
+        ParticleFactoryRegistry.getInstance().register(ModParticles.SPARK, (FabricSpriteProvider sprites) -> new SparkParticle.Factory(sprites));
 
         HudRenderCallback.EVENT.register(CursedHud::render);
         WorldRenderEvents.AFTER_ENTITIES.register(FxManager::render);

@@ -9,6 +9,8 @@ import com.cursedtech.ability.SukunaTechniques;
 import com.cursedtech.config.ModConfig;
 import com.cursedtech.item.InvertedSpearItem;
 import com.cursedtech.net.DomainStatePayload;
+import com.cursedtech.registry.ModParticles;
+import com.cursedtech.registry.ModSounds;
 import com.cursedtech.state.PlayerState;
 import com.cursedtech.state.PlayerStates;
 import net.fabricmc.fabric.api.entity.FakePlayer;
@@ -61,7 +63,7 @@ import java.util.UUID;
 
 /**
  * Domain expansions: a closed barrier where the owner's technique always hits.
- * Everyone inside at the moment of expansion (owner included, creative/spectator excluded)
+ * Everyone inside at the moment of expansion (owner included; creative, spectator and operators excluded)
  * is locked in until the domain ends; nobody can enter from outside.
  */
 public final class DomainManager {
@@ -188,9 +190,12 @@ public final class DomainManager {
         return hasDomain(p.getUuid()) || isTrapped(p);
     }
 
-    /** Creative and spectator players ignore barriers. */
+    /** Creative, spectator and (if enabled in the config) operator players ignore barriers. */
     public static boolean exempt(Entity e) {
-        return e.isSpectator() || (e instanceof PlayerEntity p && p.isCreative());
+        if (e.isSpectator()) return true;
+        if (!(e instanceof PlayerEntity p)) return false;
+        if (p.isCreative()) return true;
+        return ModConfig.get().opsIgnoreBarrier && !(p instanceof FakePlayer) && p.hasPermissionLevel(2);
     }
 
     /** Whether a technique may move the entity to the given point without crossing a barrier. */
@@ -234,6 +239,7 @@ public final class DomainManager {
         Fx.send(w, Fx.RING, d.center.add(0, 0.1, 0), type.color, (float) r * 1.4f, 24);
         Fx.flashArea(w, d.center, r * 2, type == Type.VOID ? 0xFFFFFF : 0x000000, 0.8f);
         Fx.shake(w, d.center, 2.5f, 30, r * 2.5);
+        Tech.sound(w, d.center, ModSounds.DOMAIN_OPEN, 3f, 1f);
         Tech.sound(w, d.center, SoundEvents.ENTITY_ELDER_GUARDIAN_CURSE, 2f, 0.6f);
         Tech.sound(w, d.center, SoundEvents.BLOCK_BEACON_ACTIVATE, 3f, 0.5f);
         Tech.sound(w, d.center, SoundEvents.BLOCK_END_PORTAL_SPAWN, 1f, 1.2f);
@@ -250,7 +256,7 @@ public final class DomainManager {
             }
             if (inside && sp != p) sp.sendMessage(trappedMsg, false);
         }
-        if (type == Type.GARDEN && effects) MegumiTechniques.spawnDogs(p, 4, type.duration + 100);
+        if (type == Type.GARDEN && effects) MegumiTechniques.spawnDogs(p, 4, type.duration + 100, true);
         broadcast(w);
         return d;
     }
@@ -266,6 +272,7 @@ public final class DomainManager {
         Fx.remove(w, d.fxId);
         Fx.send(w, Fx.RING, d.center.add(0, 0.2, 0), d.type.color, (float) d.type.radius, 18);
         Tech.sound(w, d.center, SoundEvents.BLOCK_GLASS_BREAK, 2f, 0.5f);
+        Tech.sound(w, d.center, ModSounds.BARRIER_BREAK, 2.5f, 1f);
         Tech.particle(w, ParticleTypes.END_ROD, d.center.add(0, 2, 0), 60, d.type.radius * 0.5, 0.05);
         ServerPlayerEntity o = d.ownerRef;
         int ticks = ModConfig.get().burnoutTicks;
@@ -289,6 +296,11 @@ public final class DomainManager {
         if (!pierce) {
             d.hp -= Math.max(0.5f, amount);
             Fx.send(w, Fx.RING, at, d.type.color, 1.6f, 8);
+            Vec3d rippleN = at.subtract(d.center);
+            Fx.send(w, Fx.RIPPLE, d.center, rippleN.lengthSquared() > 1.0E-6 ? rippleN.normalize() : new Vec3d(0, 1, 0),
+                d.type.color, (float) d.type.radius, 16, d.fxId);
+            Tech.particle(w, ModParticles.SPARK, at, 10, 0.3, 0.25);
+            Tech.sound(w, at, ModSounds.BARRIER_HIT, 1.6f, 0.85f + w.getRandom().nextFloat() * 0.3f);
             Tech.particle(w, ParticleTypes.ENCHANTED_HIT, at, 12, 0.3, 0.2);
             Tech.sound(w, at, SoundEvents.BLOCK_AMETHYST_BLOCK_HIT, 1.4f, 0.5f + w.getRandom().nextFloat() * 0.3f);
             if (attacker instanceof ServerPlayerEntity sp && !(sp instanceof FakePlayer)) {
@@ -460,7 +472,8 @@ public final class DomainManager {
             double dist = off.length();
             double half = e.getWidth() * 0.5;
             if (dist >= r + 0.3 + half) continue;
-            if (!(e instanceof PlayerEntity) && e.age < NEWBORN_AGE) {
+            // only mobs that appeared after the expansion (summons, spawns) count as born inside
+            if (!(e instanceof PlayerEntity) && e.age < NEWBORN_AGE && e.age <= d.age + 1) {
                 d.trapped.add(e.getUuid());
                 continue;
             }
@@ -534,7 +547,7 @@ public final class DomainManager {
                     d.remaining(), d.fxId);
             }
         }
-        ServerPlayNetworking.send(p, new DomainStatePayload(list));
+        ServerPlayNetworking.send(p, new DomainStatePayload(list, exempt(p)));
     }
 
     // ---------------------------------------------------------------- sure-hit effects
@@ -552,7 +565,7 @@ public final class DomainManager {
                 switch (d.type) {
                     case VOID -> Tech.particle(w, rnd.nextBoolean() ? ParticleTypes.END_ROD : ParticleTypes.ELECTRIC_SPARK, pos, 1, 0.1, 0.01);
                     case SHRINE -> Tech.dust(w, 0x8A0010, 1.5f, pos, 1, 0.1);
-                    case GARDEN -> Tech.particle(w, ParticleTypes.SQUID_INK, pos.subtract(0, pos.y - d.center.y - 0.2, 0), 1, 0.2, 0.01);
+                    case GARDEN -> Tech.particle(w, ModParticles.SHADOW, pos.subtract(0, pos.y - d.center.y - 0.2, 0), 2, 0.4, 0.02);
                 }
             }
         }

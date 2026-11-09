@@ -1,0 +1,26 @@
+{
+  "domain_open": {
+    "subtitle": "subtitles.cursedtech.domain_open",
+    "sounds": [
+      "cursedtech:domain_open"
+    ]
+  },
+  "barrier_hit": {
+    "subtitle": "subtitles.cursedtech.barrier_hit",
+    "sounds": [
+      "cursedtech:barrier_hit"
+    ]
+  },
+  "barrier_break": {
+    "subtitle": "subtitles.cursedtech.barrier_break",
+    "sounds": [
+      "cursedtech:barrier_break"
+    ]
+  },
+  "shadow": {
+    "subtitle": "subtitles.cursedtech.shadow",
+    "sounds": [
+      "cursedtech:shadow"
+    ]
+  }
+}

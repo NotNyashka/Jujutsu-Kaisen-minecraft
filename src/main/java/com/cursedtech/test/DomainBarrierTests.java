@@ -1,6 +1,8 @@
 package com.cursedtech.test;
 
+import com.cursedtech.ability.MegumiTechniques;
 import com.cursedtech.domain.DomainManager;
+import com.cursedtech.entity.DivineDogEntity;
 import com.cursedtech.state.PlayerStates;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -11,6 +13,8 @@ import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+
+import java.util.List;
 
 /** Domain barrier rules. Run: gradlew runGametest (each test in its own batch so domains don't overlap). */
 public class DomainBarrierTests implements FabricGameTest {
@@ -74,6 +78,8 @@ public class DomainBarrierTests implements FabricGameTest {
         ctx.waitAndRun(10, () -> {
             DomainManager.Domain d = DomainManager.open(owner, TYPE, false);
             ctx.assertTrue(d != null && !d.isTrapped(pig), "a pig outside the dome must not be trapped");
+            // the first batch may start before the test chunk ticks entities: make the pig an established mob
+            pig.age = 200;
             pig.requestTeleport(c.x + 1, c.y, c.z);
             ctx.waitAndRun(3, () -> {
                 double dist = pig.getPos().distanceTo(c);
@@ -135,5 +141,31 @@ public class DomainBarrierTests implements FabricGameTest {
         ctx.assertTrue(!d2.isActive(), "the Inverted Spear did not shatter the barrier");
         PlayerStates.get(owner).lock = 0;
         ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, batchId = "cursedtech_dogs", tickLimit = 80)
+    public void dogsMergeIntoTotality(TestContext ctx) {
+        Vec3d c = center(ctx);
+        ServerPlayerEntity owner = owner(ctx, c);
+        List<DivineDogEntity> dogs = MegumiTechniques.spawnDogs(owner, 2, 400, false);
+        ctx.assertTrue(dogs.size() == 2, "expected a white and a black dog, got " + dogs.size());
+        DivineDogEntity white = dogs.get(0);
+        DivineDogEntity black = dogs.get(1);
+        ctx.assertTrue(white.getKind() == DivineDogEntity.WHITE && black.getKind() == DivineDogEntity.BLACK, "wrong dog kinds");
+        ctx.assertTrue(white.getMaxHealth() >= 39f, "dog stats were not applied");
+        ctx.waitAndRun(5, () -> {
+            ctx.assertTrue(white.isAlive() && black.isAlive(), "the dogs vanished right after the summon");
+            white.damage(ctx.getWorld().getDamageSources().generic(), 1000f);
+            ctx.waitAndRun(3, () -> {
+                boolean whiteDead = !white.isAlive();
+                boolean totality = black.getKind() == DivineDogEntity.TOTALITY;
+                float maxHp = black.getMaxHealth();
+                dogs.forEach(DivineDogEntity::discard);
+                ctx.assertTrue(whiteDead, "the white dog survived a lethal hit");
+                ctx.assertTrue(totality, "the surviving dog did not become Totality");
+                ctx.assertTrue(maxHp >= 79f, "Totality did not get its health, max " + maxHp);
+                ctx.complete();
+            });
+        });
     }
 }

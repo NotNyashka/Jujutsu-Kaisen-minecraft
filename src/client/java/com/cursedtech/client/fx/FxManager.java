@@ -1,10 +1,11 @@
 package com.cursedtech.client.fx;
 
+import com.cursedtech.client.ClientDomains;
 import com.cursedtech.client.ClientUtil;
+import com.cursedtech.net.DomainStatePayload;
 import com.cursedtech.net.FxPayload;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
@@ -23,7 +24,15 @@ public final class FxManager {
         Vec3d pos, dir;
         long seed;
         double roll;
+        boolean collapsing;
+        int collapseAge;
+        float hitFlash;
     }
+
+    private static final int DOME = 2;
+    private static final int REMOVE = 8;
+    private static final int RIPPLE = 11;
+    private static final int COLLAPSE_TICKS = 32;
 
     private static final List<Effect> EFFECTS = new ArrayList<>();
     private static final Random RANDOM = new Random();
@@ -44,7 +53,7 @@ public final class FxManager {
                 flashColor = p.color();
                 flashAlpha = Math.max(flashAlpha, p.scale());
             }
-            case 8 -> EFFECTS.removeIf(e -> e.id == p.id() && e.id != 0);
+            case REMOVE -> remove(p.id(), p.scale() > 0.5f);
             default -> {
                 Effect e = new Effect();
                 e.type = p.type();
@@ -56,16 +65,54 @@ public final class FxManager {
                 e.id = p.id();
                 e.seed = RANDOM.nextLong();
                 e.roll = RANDOM.nextDouble() * Math.PI * 2;
-                if (EFFECTS.size() < 400) EFFECTS.add(e);
+                if (e.type == DOME && e.id != 0) EFFECTS.removeIf(x -> x.type == DOME && x.id == e.id && !x.collapsing);
+                if (e.type == RIPPLE) onRipple(e);
+                if (EFFECTS.size() < 400 || e.type == DOME) EFFECTS.add(e);
             }
         }
+    }
+
+    /** animate = the barrier shatters (domain ended); otherwise it vanishes silently (e.g. changing worlds). */
+    private static void remove(int id, boolean animate) {
+        if (id == 0) return;
+        Iterator<Effect> it = EFFECTS.iterator();
+        while (it.hasNext()) {
+            Effect e = it.next();
+            if (e.id != id) continue;
+            if (animate && e.type == DOME) {
+                if (!e.collapsing) {
+                    e.collapsing = true;
+                    e.collapseAge = 0;
+                }
+            } else {
+                it.remove();
+            }
+        }
+    }
+
+    private static void onRipple(Effect r) {
+        if (r.id != 0) {
+            for (Effect e : EFFECTS) if (e.type == DOME && e.id == r.id) e.hitFlash = 1f;
+        }
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.player != null && Math.abs(mc.player.getPos().distanceTo(r.pos) - r.scale) < 8) ScreenShake.add(0.35f, 6);
     }
 
     public static void tick() {
         Iterator<Effect> it = EFFECTS.iterator();
         while (it.hasNext()) {
             Effect e = it.next();
-            if (++e.age > e.duration) it.remove();
+            e.age++;
+            e.hitFlash *= 0.85f;
+            if (e.type == DOME) {
+                if (!e.collapsing && e.age >= e.duration) {
+                    e.collapsing = true;
+                    e.collapseAge = 0;
+                }
+                if (e.collapsing && ++e.collapseAge > COLLAPSE_TICKS) it.remove();
+            } else if (e.age > e.duration) {
+                it.remove();
+            }
         }
         flashAlpha *= 0.82f;
     }
@@ -81,7 +128,7 @@ public final class FxManager {
         Matrix4f m = ms.peek().getPositionMatrix();
         for (Effect e : EFFECTS) {
             try {
-                draw(e, imm, m, td);
+                draw(e, imm, m, td, cam);
             } catch (Exception ignored) {
             }
         }
@@ -90,14 +137,115 @@ public final class FxManager {
     }
 
     private static VertexConsumer glow(VertexConsumerProvider p) {
-        return p.getBuffer(RenderLayer.getLightning());
+        return p.getBuffer(FxLayers.GLOW);
     }
 
     private static VertexConsumer dark(VertexConsumerProvider p) {
-        return p.getBuffer(RenderLayer.getDebugQuads());
+        return p.getBuffer(FxLayers.SHADE);
     }
 
-    private static void draw(Effect e, VertexConsumerProvider p, Matrix4f m, float td) {
+    private static float domainHp(int id) {
+        for (DomainStatePayload.Entry d : ClientDomains.all()) {
+            if (d.id() == id) return Math.max(0f, Math.min(1f, d.hp()));
+        }
+        return 1f;
+    }
+
+    private static double easeOutBack(float x) {
+        double c1 = 1.70158, c3 = c1 + 1;
+        return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+    }
+
+    private static int shadeOf(int kind) {
+        return kind == 0 ? 0x02040A : kind == 1 ? 0x1A0004 : 0x08040F;
+    }
+
+    private static void drawDome(Effect e, VertexConsumerProvider p, Matrix4f m, float t, float td, Vec3d cam) {
+        int kind = (int) Math.round(e.dir.x);
+        int light = kind == 2 ? 0x8A6CFF : e.color;
+        int white = ClientUtil.mix(light, 0xFFFFFF, 0.7f);
+        if (e.collapsing) {
+            drawCollapse(e, p, m, e.collapseAge + td, kind, light, white, cam);
+            return;
+        }
+        float open = Math.min(1f, t / 20f);
+        double r = Math.max(0.05, e.scale * easeOutBack(open));
+        float flash = e.hitFlash;
+        float pulse = 0.5f + 0.5f * (float) Math.sin(t * 0.12);
+        float hp = domainHp(e.id);
+        VertexConsumer vc = glow(p);
+
+        // Expansion: a bright shell and a ground shockwave race ahead of the barrier.
+        if (t < 28) {
+            float sp = t / 28f;
+            double sr = e.scale * (0.15 + 1.25 * (1 - (1 - sp) * (1 - sp)));
+            FxDraw.sphereFresnel(vc, m, e.pos, sr, white, 0.02f * (1 - sp), 0.75f * (1 - sp), 2.2, cam, 12, 32, 0);
+            FxDraw.ring(vc, m, e.pos.add(0, 0.06, 0), Math.max(0, sr - 1.2), sr, ClientUtil.argb(light, 0f), ClientUtil.argb(white, 0.85f * (1 - sp)), 64);
+        }
+
+        // Interior darkness and floor.
+        float shadeA = (kind == 0 ? 0.5f : 0.62f) * Math.min(1f, open * 1.4f);
+        FxDraw.sphere(dark(p), m, e.pos, r * 1.006, ClientUtil.argb(shadeOf(kind), shadeA), 14, 36, 0, false);
+        if (kind == 2) {
+            FxDraw.ring(dark(p), m, e.pos.add(0, 0.04, 0), 0, r, ClientUtil.argb(0x050208, 0.7f * open), ClientUtil.argb(0x050208, 0.35f * open), 48);
+        } else if (kind == 1) {
+            FxDraw.ring(dark(p), m, e.pos.add(0, 0.04, 0), 0, r, ClientUtil.argb(0x2A0006, 0.35f * open), ClientUtil.argb(0x2A0006, 0.15f * open), 48);
+        }
+
+        // Fresnel shell: almost clear face-on, glowing at grazing angles; flares when struck.
+        float rimA = (0.55f + 0.15f * pulse + 0.45f * flash) * (0.6f + 0.4f * hp);
+        float coreA = (kind == 0 ? 0.08f : 0.04f) + 0.12f * flash;
+        FxDraw.sphereFresnel(vc, m, e.pos, r, light, coreA, rimA, 2.6, cam, 16, 40, 0);
+
+        // Meridian seams climb from the ground, then slowly turn.
+        double rise = Math.min(1.0, Math.max(0, (t - 4) / 26.0));
+        for (int i = 0; i < 12; i++) {
+            double lon = i * Math.PI / 6 + t * 0.004;
+            FxDraw.meridian(vc, m, e.pos, r * 1.003, lon, rise, 0.09 + 0.04 * pulse, ClientUtil.argb(white, 0.32f + 0.35f * flash));
+        }
+
+        // Rotating band of seal glyphs near the ground, and the base ring.
+        if (r > 2) {
+            FxDraw.runeBand(vc, m, e.pos, r * 1.004, 0.6 / r, 1.5 / r, t * 0.006, 28, e.seed, ClientUtil.argb(white, (0.45f + 0.2f * pulse) * open));
+        }
+        FxDraw.ring(vc, m, e.pos.add(0, 0.05, 0), Math.max(0, r - 0.6), r, ClientUtil.argb(light, 0f), ClientUtil.argb(white, 0.9f), 64);
+
+        // Cracks spread as the barrier loses strength.
+        int cracks = (int) ((1f - hp) * 30);
+        if (cracks > 0) FxDraw.cracks(vc, m, e.pos, r * 1.008, e.seed, cracks, 0.07, ClientUtil.argb(white, 0.8f + 0.2f * flash));
+
+        if (kind == 0) {
+            Random rnd = new Random(e.seed);
+            for (int i = 0; i < 70; i++) {
+                double th = rnd.nextDouble() * Math.PI * 2 + t * 0.002 * (i % 5);
+                double ph = rnd.nextDouble() * Math.PI / 2;
+                double rr = r * (0.2 + 0.75 * rnd.nextDouble());
+                Vec3d s = e.pos.add(Math.cos(th) * Math.cos(ph) * rr, Math.sin(ph) * rr, Math.sin(th) * Math.cos(ph) * rr);
+                float tw = 0.5f + 0.5f * (float) Math.sin(t * 0.3 + i);
+                FxDraw.sphere(vc, m, s, 0.06 + 0.06 * tw, ClientUtil.argb(0xFFFFFF, 0.8f * open * tw), 2, 4, -Math.PI / 2, true);
+            }
+        }
+    }
+
+    /** The barrier flashes white, shatters into shards and the darkness drains away. */
+    private static void drawCollapse(Effect e, VertexConsumerProvider p, Matrix4f m, float ct, int kind, int light, int white, Vec3d cam) {
+        float f = Math.min(1f, ct / COLLAPSE_TICKS);
+        float a = 1f - f;
+        double r = e.scale;
+        VertexConsumer vc = glow(p);
+        if (ct < 8) {
+            float k = 1f - ct / 8f;
+            FxDraw.sphereFresnel(vc, m, e.pos, r * (1 + 0.03 * ct), white, 0.12f * k, 0.95f * k, 1.8, cam, 12, 32, 0);
+        }
+        if (ct < 12) {
+            FxDraw.sphere(dark(p), m, e.pos, r * 1.006, ClientUtil.argb(shadeOf(kind), 0.55f * (1 - ct / 12f)), 14, 36, 0, false);
+        }
+        FxDraw.shards(vc, m, e.pos, r, e.seed, ct, ClientUtil.argb(white, 0.85f * a), ClientUtil.argb(light, 0.35f * a));
+        double rr = r * (1 + 0.6 * f);
+        FxDraw.ring(vc, m, e.pos.add(0, 0.08, 0), Math.max(0, rr - 1.5), rr, ClientUtil.argb(light, 0f), ClientUtil.argb(white, 0.8f * a), 64);
+    }
+
+    private static void draw(Effect e, VertexConsumerProvider p, Matrix4f m, float td, Vec3d cam) {
         float t = e.age + td;
         float prog = Math.min(1f, t / e.duration);
         float fadeIn = Math.min(1f, t / 3f);
@@ -110,8 +258,8 @@ public final class FxManager {
                 double r = e.scale * (1 + 0.08 * Math.sin(t * 0.7));
                 VertexConsumer vc = glow(p);
                 FxDraw.sphere(vc, m, e.pos, r * 0.45, ClientUtil.argb(white, 0.9f * alpha), 8, 14, -Math.PI / 2, true);
-                FxDraw.sphere(vc, m, e.pos, r, ClientUtil.argb(col, 0.45f * alpha), 10, 18, -Math.PI / 2, true);
-                FxDraw.sphere(vc, m, e.pos, r * 1.5, ClientUtil.argb(col, 0.15f * alpha), 10, 18, -Math.PI / 2, true);
+                FxDraw.sphereFresnel(vc, m, e.pos, r, col, 0.15f * alpha, 0.7f * alpha, 1.6, cam, 10, 18, -Math.PI / 2);
+                FxDraw.sphere(vc, m, e.pos, r * 1.5, ClientUtil.argb(col, 0.12f * alpha), 10, 18, -Math.PI / 2, true);
                 double rr = r * 1.9;
                 double a = t * 0.25;
                 Vec3d axis = new Vec3d(Math.cos(a), 0.6, Math.sin(a)).normalize();
@@ -124,37 +272,7 @@ public final class FxManager {
                 FxDraw.ring(glow(p), m, e.pos, Math.max(0, r - w), r, ClientUtil.argb(col, 0f), ClientUtil.argb(white, 0.8f * (1 - prog)), 48);
                 FxDraw.ring(glow(p), m, e.pos.add(0, 0.05, 0), Math.max(0, r * 0.6 - w), r * 0.6, ClientUtil.argb(col, 0f), ClientUtil.argb(col, 0.5f * (1 - prog)), 40);
             }
-            case 2 -> { // DOME
-                int kind = (int) Math.round(e.dir.x);
-                float grow = (float) (1 - Math.pow(1 - Math.min(1f, t / 15f), 3));
-                double r = e.scale * grow;
-                float a = Math.max(0f, Math.min(1f, (e.duration - t) / 15f));
-                if (kind == 0) {
-                    FxDraw.sphere(glow(p), m, e.pos, r, ClientUtil.argb(col, 0.18f * a), 14, 36, 0, true);
-                    FxDraw.sphere(dark(p), m, e.pos, r * 1.01, ClientUtil.argb(0x02040A, 0.55f * a), 14, 36, 0, false);
-                } else {
-                    FxDraw.sphere(dark(p), m, e.pos, r, ClientUtil.argb(kind == 1 ? 0x1A0004 : 0x08040F, 0.6f * a), 14, 36, 0, false);
-                    FxDraw.sphere(glow(p), m, e.pos, r * 0.995, ClientUtil.argb(col, 0.12f * a), 14, 36, 0, true);
-                }
-                VertexConsumer vc = glow(p);
-                for (int i = 0; i < 12; i++) {
-                    double ang = i * Math.PI / 6 + t * 0.01;
-                    Vec3d nrm = new Vec3d(Math.cos(ang + Math.PI / 2), 0, Math.sin(ang + Math.PI / 2));
-                    FxDraw.slash(vc, m, e.pos, nrm, r, 0.25, Math.PI / 2, 1.0, ClientUtil.argb(col, 0.0f), ClientUtil.argb(white, 0.35f * a));
-                }
-                FxDraw.ring(vc, m, e.pos.add(0, 0.05, 0), r - 0.6, r, ClientUtil.argb(col, 0f), ClientUtil.argb(white, 0.9f * a), 64);
-                if (kind == 0) {
-                    Random rnd = new Random(e.seed);
-                    for (int i = 0; i < 70; i++) {
-                        double th = rnd.nextDouble() * Math.PI * 2 + t * 0.002 * (i % 5);
-                        double ph = rnd.nextDouble() * Math.PI / 2;
-                        double rr = r * (0.2 + 0.75 * rnd.nextDouble());
-                        Vec3d s = e.pos.add(Math.cos(th) * Math.cos(ph) * rr, Math.sin(ph) * rr, Math.sin(th) * Math.cos(ph) * rr);
-                        float tw = 0.5f + 0.5f * (float) Math.sin(t * 0.3 + i);
-                        FxDraw.sphere(vc, m, s, 0.06 + 0.06 * tw, ClientUtil.argb(0xFFFFFF, 0.8f * a * tw), 2, 4, -Math.PI / 2, true);
-                    }
-                }
-            }
+            case DOME -> drawDome(e, p, m, t, td, cam);
             case 3 -> { // BEAM
                 double len = e.scale;
                 float a = 1 - prog;
@@ -197,6 +315,18 @@ public final class FxManager {
                         }
                         prev = pt;
                     }
+                }
+            }
+            case RIPPLE -> { // ring spreading across a barrier from the point of impact
+                Vec3d n = e.dir.lengthSquared() < 1.0E-6 ? new Vec3d(0, 1, 0) : e.dir.normalize();
+                double ease = 1 - Math.pow(1 - prog, 2);
+                double th = 0.04 + 0.55 * ease;
+                float a = 1 - prog;
+                int rc = ClientUtil.mix(col, 0xFFFFFF, 0.35f);
+                VertexConsumer vc = glow(p);
+                FxDraw.capRing(vc, m, e.pos, e.scale * 1.012, n, Math.max(0, th - 0.09), th, ClientUtil.argb(rc, 0f), ClientUtil.argb(white, 0.9f * a), 36);
+                if (prog < 0.4f) {
+                    FxDraw.capRing(vc, m, e.pos, e.scale * 1.014, n, 0, 0.06 + th * 0.3, ClientUtil.argb(0xFFFFFF, 0.7f * (1 - prog / 0.4f)), ClientUtil.argb(white, 0f), 18);
                 }
             }
             default -> {}

@@ -32,7 +32,7 @@
   "ability.cursedtech.shrine": "Расширение территории: Злобный храм",
   "ability.cursedtech.shrine.desc": "Непрерывные разрезы по всему внутри огромного радиуса.",
   "ability.cursedtech.divine_dogs": "Божественные псы",
-  "ability.cursedtech.divine_dogs.desc": "Призыв белого и чёрного пса, атакующих врагов.",
+  "ability.cursedtech.divine_dogs.desc": "Белый пёс чует и метит врагов, воем замедляет их. Чёрный ныряет в тень за спину цели, его укусы вызывают кровотечение. Если один падёт, второй станет Тотальностью.",
   "ability.cursedtech.nue": "Нуэ",
   "ability.cursedtech.nue.desc": "Крылатый шикигами: полёт и удары молнией.",
   "ability.cursedtech.shadow_dive": "Нырок в тень",
@@ -98,5 +98,15 @@
   "msg.cursedtech.switch_same": "Этот персонаж уже выбран",
   "msg.cursedtech.switch_penalty": "Смена персонажа: техники перезаряжаются, энергия на нуле",
   "death.attack.cursedtech.domain_escape": "%1$s попытался сбежать из расширения территории",
-  "death.attack.cursedtech.domain_escape.player": "%1$s попытался сбежать из расширения территории %2$s"
+  "death.attack.cursedtech.domain_escape.player": "%1$s попытался сбежать из расширения территории %2$s",
+  "entity.cursedtech.divine_dog": "Божественный пёс",
+  "entity.cursedtech.dog_totality": "Божественный пёс: Тотальность",
+  "msg.cursedtech.totality": "Пёс пал… Тени сливаются: Божественный пёс — Тотальность!",
+  "msg.cursedtech.twin_fang": "Двойной клык!",
+  "hud.cursedtech.domain_trapped": "Вы заперты · барьер %s",
+  "hud.cursedtech.domain_barrier": "Барьер %s",
+  "subtitles.cursedtech.domain_open": "Расширение территории",
+  "subtitles.cursedtech.barrier_hit": "Удар по барьеру",
+  "subtitles.cursedtech.barrier_break": "Барьер рушится",
+  "subtitles.cursedtech.shadow": "Шелест теней"
 }

@@ -19,6 +19,8 @@ public final class Fx {
     public static final int REMOVE = 8;
     public static final int PILLAR = 9;
     public static final int SPIRAL = 10;
+    /** Ring spreading across a barrier from a hit (dir = surface normal, scale = dome radius, id = dome id). */
+    public static final int RIPPLE = 11;
 
     private static int nextId = 1;
 
@@ -55,8 +57,9 @@ public final class Fx {
         ServerPlayNetworking.send(p, payload(type, pos, dir, color, scale, duration, id));
     }
 
+    /** Ends a persistent effect for everyone; domes play their shatter animation (scale 1 = animate). */
     public static void remove(ServerWorld world, int id) {
-        FxPayload payload = new FxPayload(REMOVE, 0, 0, 0, 0, 0, 0, 0, 0, 0, id);
+        FxPayload payload = new FxPayload(REMOVE, 0, 0, 0, 0, 0, 0, 0, 1f, 0, id);
         for (ServerPlayerEntity p : world.getPlayers()) ServerPlayNetworking.send(p, payload);
     }
 

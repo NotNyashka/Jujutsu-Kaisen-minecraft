@@ -26,6 +26,8 @@ public final class ModConfig {
     public int switchPenaltyTicks = 200;
     /** Minimum time between character switches, ticks. */
     public int switchCooldownTicks = 1200;
+    /** Operators (permission level 2+) pass through barriers like creative players. */
+    public boolean opsIgnoreBarrier = true;
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static ModConfig instance = new ModConfig();

@@ -32,7 +32,7 @@
   "ability.cursedtech.shrine": "Domain Expansion: Malevolent Shrine",
   "ability.cursedtech.shrine.desc": "Endless slashes on everything in a huge radius.",
   "ability.cursedtech.divine_dogs": "Divine Dogs",
-  "ability.cursedtech.divine_dogs.desc": "Summon the white and black dogs.",
+  "ability.cursedtech.divine_dogs.desc": "The white dog sniffs out and marks enemies and howls to slow them. The black dog dives through shadows behind its target and its bites bleed. If one falls, the other becomes Totality.",
   "ability.cursedtech.nue": "Nue",
   "ability.cursedtech.nue.desc": "Winged shikigami: flight and lightning strikes.",
   "ability.cursedtech.shadow_dive": "Shadow Dive",
@@ -98,5 +98,15 @@
   "msg.cursedtech.switch_same": "This character is already selected",
   "msg.cursedtech.switch_penalty": "Character switched: techniques are recharging, energy is empty",
   "death.attack.cursedtech.domain_escape": "%1$s tried to escape a domain expansion",
-  "death.attack.cursedtech.domain_escape.player": "%1$s tried to escape %2$s's domain expansion"
+  "death.attack.cursedtech.domain_escape.player": "%1$s tried to escape %2$s's domain expansion",
+  "entity.cursedtech.divine_dog": "Divine Dog",
+  "entity.cursedtech.dog_totality": "Divine Dog: Totality",
+  "msg.cursedtech.totality": "A dog has fallen... the shadows merge: Divine Dog: Totality!",
+  "msg.cursedtech.twin_fang": "Twin Fang!",
+  "hud.cursedtech.domain_trapped": "Trapped · barrier %s",
+  "hud.cursedtech.domain_barrier": "Barrier %s",
+  "subtitles.cursedtech.domain_open": "Domain expands",
+  "subtitles.cursedtech.barrier_hit": "Barrier struck",
+  "subtitles.cursedtech.barrier_break": "Barrier shatters",
+  "subtitles.cursedtech.shadow": "Shadows stir"
 }

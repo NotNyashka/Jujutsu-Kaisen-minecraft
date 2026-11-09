@@ -2,6 +2,7 @@ package com.cursedtech.registry;
 
 import com.cursedtech.CursedTech;
 import com.cursedtech.entity.CursedSpiritEntity;
+import com.cursedtech.entity.DivineDogEntity;
 import com.cursedtech.entity.JogoEntity;
 import com.cursedtech.entity.TechniqueProjectileEntity;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
@@ -29,10 +30,17 @@ public final class ModEntities {
             .dimensions(0.95f, 3.0f).maxTrackingRange(10).makeFireImmune()
             .build("jogo"));
 
+    public static final EntityType<DivineDogEntity> DIVINE_DOG = Registry.register(Registries.ENTITY_TYPE,
+        CursedTech.id("divine_dog"),
+        EntityType.Builder.<DivineDogEntity>create(DivineDogEntity::new, SpawnGroup.CREATURE)
+            .dimensions(0.9f, 1.3f).maxTrackingRange(10)
+            .build("divine_dog"));
+
     private ModEntities() {}
 
     public static void init() {
         FabricDefaultAttributeRegistry.register(CURSED_SPIRIT, CursedSpiritEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(JOGO, JogoEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(DIVINE_DOG, DivineDogEntity.createAttributes());
     }
 }

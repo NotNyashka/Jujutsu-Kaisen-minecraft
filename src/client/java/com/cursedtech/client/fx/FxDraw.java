@@ -119,4 +119,161 @@ public final class FxDraw {
             }
         }
     }
+
+    // ------------------------------------------------------------------ cached geometry and barrier effects
+
+    private static final java.util.Map<Integer, double[][]> UNIT_SPHERES = new java.util.HashMap<>();
+
+    /** Unit-sphere grid, (lat + 1) rows by (lon + 1) columns from latMin (0 or -PI/2) to the pole. Cached per resolution. */
+    public static double[][] unitSphere(int lat, int lon, double latMin) {
+        int key = lat * 100000 + lon * 10 + (latMin < -0.1 ? 1 : 0);
+        double[][] pts = UNIT_SPHERES.get(key);
+        if (pts != null) return pts;
+        double latMax = Math.PI / 2;
+        pts = new double[(lat + 1) * (lon + 1)][];
+        for (int i = 0; i <= lat; i++) {
+            double t = latMin + (latMax - latMin) * i / lat;
+            for (int j = 0; j <= lon; j++) {
+                double ph = Math.PI * 2 * j / lon;
+                pts[i * (lon + 1) + j] = new double[]{Math.cos(t) * Math.cos(ph), Math.sin(t), Math.cos(t) * Math.sin(ph)};
+            }
+        }
+        UNIT_SPHERES.put(key, pts);
+        return pts;
+    }
+
+    private static void sv(VertexConsumer vc, Matrix4f m, Vec3d c, double r, double[] u, int argb) {
+        vc.vertex(m, (float) (c.x + u[0] * r), (float) (c.y + u[1] * r), (float) (c.z + u[2] * r));
+        ClientUtil.color(vc, argb);
+    }
+
+    /** Sphere whose opacity depends on the view angle: coreA where it faces the camera, rimA at grazing angles. */
+    public static void sphereFresnel(VertexConsumer vc, Matrix4f m, Vec3d c, double r, int rgb, float coreA, float rimA,
+                                     double power, Vec3d cam, int lat, int lon, double latMin) {
+        double[][] u = unitSphere(lat, lon, latMin);
+        int[] col = new int[u.length];
+        for (int k = 0; k < u.length; k++) {
+            double vx = cam.x - (c.x + u[k][0] * r), vy = cam.y - (c.y + u[k][1] * r), vz = cam.z - (c.z + u[k][2] * r);
+            double len = Math.sqrt(vx * vx + vy * vy + vz * vz);
+            double d = len < 1.0E-6 ? 1.0 : Math.abs((u[k][0] * vx + u[k][1] * vy + u[k][2] * vz) / len);
+            float f = (float) Math.pow(1.0 - Math.min(1.0, d), power);
+            col[k] = ClientUtil.argb(rgb, Math.max(0f, Math.min(1f, coreA + (rimA - coreA) * f)));
+        }
+        int row = lon + 1;
+        for (int i = 0; i < lat; i++) {
+            for (int j = 0; j < lon; j++) {
+                int a = i * row + j, b = a + 1, cc = a + row + 1, d = a + row;
+                sv(vc, m, c, r, u[a], col[a]); sv(vc, m, c, r, u[b], col[b]); sv(vc, m, c, r, u[cc], col[cc]); sv(vc, m, c, r, u[d], col[d]);
+                sv(vc, m, c, r, u[a], col[a]); sv(vc, m, c, r, u[d], col[d]); sv(vc, m, c, r, u[cc], col[cc]); sv(vc, m, c, r, u[b], col[b]);
+            }
+        }
+    }
+
+    /** Glowing seam from the ground up a dome along one longitude; progress 0..1 is how far it has climbed. */
+    public static void meridian(VertexConsumer vc, Matrix4f m, Vec3d c, double r, double lon, double progress, double width, int argb) {
+        if (progress <= 0) return;
+        int seg = 16;
+        Vec3d side = new Vec3d(-Math.sin(lon), 0, Math.cos(lon));
+        double top = Math.PI / 2 * Math.min(1.0, progress);
+        for (int s = 0; s < seg; s++) {
+            double l0 = top * s / seg, l1 = top * (s + 1) / seg;
+            Vec3d p0 = pt(c, r, l0, lon), p1 = pt(c, r, l1, lon);
+            double w0 = width * (0.25 + 0.75 * Math.cos(l0)), w1 = width * (0.25 + 0.75 * Math.cos(l1));
+            quad(vc, m, p0.subtract(side.multiply(w0)), p0.add(side.multiply(w0)), p1.add(side.multiply(w1)), p1.subtract(side.multiply(w1)), argb, argb, true);
+        }
+    }
+
+    /** A band of blocky seal glyphs wrapped around a dome between two latitudes. */
+    public static void runeBand(VertexConsumer vc, Matrix4f m, Vec3d c, double r, double lat0, double lat1, double phase, int count, long seed, int argb) {
+        Random rnd = new Random(seed ^ 0x9E3779B97F4A7C15L);
+        double step = Math.PI * 2 / count;
+        for (int k = 0; k < count; k++) {
+            double a0 = phase + k * step;
+            int glyphs = 2 + rnd.nextInt(3);
+            for (int g = 0; g < glyphs; g++) {
+                double ga0 = a0 + step * (0.08 + 0.84 * g / glyphs);
+                double ga1 = ga0 + step * 0.84 / glyphs * (0.35 + 0.3 * rnd.nextDouble());
+                double h0 = lat0 + (lat1 - lat0) * rnd.nextDouble() * 0.45;
+                double h1 = lat1 - (lat1 - lat0) * rnd.nextDouble() * 0.45;
+                quad(vc, m, pt(c, r, h0, ga0), pt(c, r, h0, ga1), pt(c, r, h1, ga1), pt(c, r, h1, ga0), argb, argb, true);
+            }
+        }
+    }
+
+    /** Jagged cracks over a dome. Crack k is the same for any count, so cracks only ever get added as hp drops. */
+    public static void cracks(VertexConsumer vc, Matrix4f m, Vec3d c, double r, long seed, int count, double width, int argb) {
+        Random rnd = new Random(seed * 31 + 7);
+        for (int k = 0; k < count; k++) {
+            double lat = 0.08 + rnd.nextDouble() * 1.15;
+            double lon = rnd.nextDouble() * Math.PI * 2;
+            double dLat = (rnd.nextDouble() - 0.5) * 0.22;
+            double dLon = (rnd.nextDouble() - 0.5) * 0.22;
+            int steps = 4 + rnd.nextInt(4);
+            Vec3d prev = pt(c, r, lat, lon);
+            for (int s = 0; s < steps; s++) {
+                lat = Math.max(0.02, Math.min(1.5, lat + dLat + (rnd.nextDouble() - 0.5) * 0.1));
+                lon += dLon + (rnd.nextDouble() - 0.5) * 0.1;
+                Vec3d next = pt(c, r, lat, lon);
+                Vec3d d = next.subtract(prev);
+                double len = d.length();
+                if (len > 1.0E-4) beam(vc, m, prev, d, len, width * (1 - 0.6 * s / steps), width * (1 - 0.6 * (s + 1) / steps), argb, argb);
+                prev = next;
+            }
+        }
+    }
+
+    /** Ring on a sphere around axis n, between polar angles th0 and th1 (radians from n). */
+    public static void capRing(VertexConsumer vc, Matrix4f m, Vec3d c, double r, Vec3d n, double th0, double th1, int inner, int outer, int seg) {
+        Vec3d u = perp(n);
+        Vec3d w = n.crossProduct(u).normalize();
+        for (int i = 0; i < seg; i++) {
+            double a0 = Math.PI * 2 * i / seg, a1 = Math.PI * 2 * (i + 1) / seg;
+            quad(vc, m, c.add(cap(n, u, w, th0, a0).multiply(r)), c.add(cap(n, u, w, th0, a1).multiply(r)),
+                c.add(cap(n, u, w, th1, a1).multiply(r)), c.add(cap(n, u, w, th1, a0).multiply(r)), inner, outer, true);
+        }
+    }
+
+    private static Vec3d cap(Vec3d n, Vec3d u, Vec3d w, double th, double a) {
+        double s = Math.sin(th);
+        return n.multiply(Math.cos(th)).add(u.multiply(s * Math.cos(a))).add(w.multiply(s * Math.sin(a)));
+    }
+
+    /** Dome shattering into panes that fly outward, spin, fall and shrink; t = ticks since the break. */
+    public static void shards(VertexConsumer vc, Matrix4f m, Vec3d c, double r, long seed, float t, int edge, int core) {
+        int lat = 7, lon = 20, row = lon + 1;
+        double[][] u = unitSphere(lat, lon, 0);
+        Random rnd = new Random(seed ^ 0x2545F4914F6CDD1DL);
+        Vec3d[] q = new Vec3d[4];
+        for (int i = 0; i < lat; i++) {
+            for (int j = 0; j < lon; j++) {
+                int[] idx = {i * row + j, i * row + j + 1, (i + 1) * row + j + 1, (i + 1) * row + j};
+                double speed = 0.07 + rnd.nextDouble() * 0.13;
+                double spin = (rnd.nextDouble() - 0.5) * 0.4;
+                double life = 20 + rnd.nextDouble() * 14;
+                double shrink = Math.max(0.0, 1.0 - t / life);
+                if (shrink <= 0) continue;
+                double mx = 0, my = 0, mz = 0;
+                for (int k : idx) {
+                    mx += u[k][0];
+                    my += u[k][1];
+                    mz += u[k][2];
+                }
+                Vec3d mid = new Vec3d(mx / 4, my / 4, mz / 4);
+                Vec3d nrm = mid.normalize();
+                Vec3d center = c.add(nrm.multiply(r + speed * t)).add(0, -0.006 * t * t, 0);
+                double ang = spin * t;
+                for (int k = 0; k < 4; k++) {
+                    double[] p = u[idx[k]];
+                    Vec3d rel = new Vec3d(p[0] - mid.x, p[1] - mid.y, p[2] - mid.z).multiply(r * shrink * 0.92);
+                    q[k] = center.add(rotate(rel, nrm, ang));
+                }
+                quad(vc, m, q[0], q[1], q[2], q[3], edge, core, true);
+            }
+        }
+    }
+
+    private static Vec3d rotate(Vec3d v, Vec3d k, double ang) {
+        double cos = Math.cos(ang), sin = Math.sin(ang);
+        return v.multiply(cos).add(k.crossProduct(v).multiply(sin)).add(k.multiply(k.dotProduct(v) * (1 - cos)));
+    }
 }

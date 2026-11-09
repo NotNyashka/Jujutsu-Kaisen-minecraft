@@ -6,6 +6,8 @@ import com.cursedtech.net.Network;
 import com.cursedtech.registry.ModAttachments;
 import com.cursedtech.registry.ModEntities;
 import com.cursedtech.registry.ModItems;
+import com.cursedtech.registry.ModParticles;
+import com.cursedtech.registry.ModSounds;
 import com.cursedtech.state.PlayerStates;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.util.Identifier;
@@ -24,6 +26,8 @@ public class CursedTech implements ModInitializer {
     public void onInitialize() {
         ModConfig.load();
         ModAttachments.init();
+        ModParticles.init();
+        ModSounds.init();
         ModEntities.init();
         ModItems.init();
         Network.init();
