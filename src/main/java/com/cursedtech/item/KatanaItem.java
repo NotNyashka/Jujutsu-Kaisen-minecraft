@@ -34,6 +34,7 @@ public class KatanaItem extends SwordItem {
             PlayerState st = PlayerStates.get(sp);
             if (sp.isCreative() || st.energy >= 15) {
                 if (!sp.isCreative()) st.energy -= 15;
+                com.cursedtech.net.PlayerAnim.play(sp, "katana_slash");
                 Vec3d look = Tech.look(sp);
                 TechniqueProjectileEntity.shoot(sp, TechniqueProjectileEntity.KATANA,
                     sp.getEyePos().add(look.multiply(0.8)).add(0, -0.2, 0), look, 2.4, 1.3f, 10f, 18);

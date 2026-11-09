@@ -1,0 +1,114 @@
+{
+ "version": 3,
+ "name": "void_domain",
+ "author": "notnyashka",
+ "description": "Cursed Tech: void_domain",
+ "emote": {
+  "beginTick": 0,
+  "endTick": 40,
+  "stopTick": 45,
+  "isLoop": false,
+  "returnTick": 0,
+  "nsfw": false,
+  "degrees": true,
+  "easeBeforeKeyframe": false,
+  "moves": [
+   {
+    "tick": 6,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "rightArm": {
+     "pitch": -115
+    }
+   },
+   {
+    "tick": 6,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "rightArm": {
+     "yaw": -30
+    }
+   },
+   {
+    "tick": 6,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "rightArm": {
+     "roll": 0
+    }
+   },
+   {
+    "tick": 6,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "leftArm": {
+     "pitch": -10
+    }
+   },
+   {
+    "tick": 6,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "leftArm": {
+     "roll": -6
+    }
+   },
+   {
+    "tick": 6,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "body": {
+     "pitch": 3
+    }
+   },
+   {
+    "tick": 34,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightArm": {
+     "pitch": -112
+    }
+   },
+   {
+    "tick": 34,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightArm": {
+     "yaw": -30
+    }
+   },
+   {
+    "tick": 34,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightArm": {
+     "roll": 0
+    }
+   },
+   {
+    "tick": 34,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftArm": {
+     "pitch": -10
+    }
+   },
+   {
+    "tick": 34,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftArm": {
+     "roll": -6
+    }
+   },
+   {
+    "tick": 34,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "body": {
+     "pitch": 3
+    }
+   }
+  ]
+ }
+}

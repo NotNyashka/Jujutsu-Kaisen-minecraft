@@ -1,0 +1,162 @@
+{
+ "version": 3,
+ "name": "nue",
+ "author": "notnyashka",
+ "description": "Cursed Tech: nue",
+ "emote": {
+  "beginTick": 0,
+  "endTick": 20,
+  "stopTick": 25,
+  "isLoop": false,
+  "returnTick": 0,
+  "nsfw": false,
+  "degrees": true,
+  "easeBeforeKeyframe": false,
+  "moves": [
+   {
+    "tick": 4,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "rightArm": {
+     "pitch": -85
+    }
+   },
+   {
+    "tick": 4,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "rightArm": {
+     "yaw": -45
+    }
+   },
+   {
+    "tick": 4,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "rightArm": {
+     "roll": 0
+    }
+   },
+   {
+    "tick": 4,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "leftArm": {
+     "pitch": -85
+    }
+   },
+   {
+    "tick": 4,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "leftArm": {
+     "yaw": 45
+    }
+   },
+   {
+    "tick": 4,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "leftArm": {
+     "roll": 0
+    }
+   },
+   {
+    "tick": 10,
+    "easing": "OUTBACK",
+    "turn": 0,
+    "rightArm": {
+     "pitch": -160
+    }
+   },
+   {
+    "tick": 10,
+    "easing": "OUTBACK",
+    "turn": 0,
+    "rightArm": {
+     "yaw": -10
+    }
+   },
+   {
+    "tick": 10,
+    "easing": "OUTBACK",
+    "turn": 0,
+    "rightArm": {
+     "roll": 20
+    }
+   },
+   {
+    "tick": 10,
+    "easing": "OUTBACK",
+    "turn": 0,
+    "leftArm": {
+     "pitch": -160
+    }
+   },
+   {
+    "tick": 10,
+    "easing": "OUTBACK",
+    "turn": 0,
+    "leftArm": {
+     "yaw": 10
+    }
+   },
+   {
+    "tick": 10,
+    "easing": "OUTBACK",
+    "turn": 0,
+    "leftArm": {
+     "roll": -20
+    }
+   },
+   {
+    "tick": 16,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightArm": {
+     "pitch": -155
+    }
+   },
+   {
+    "tick": 16,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightArm": {
+     "yaw": -10
+    }
+   },
+   {
+    "tick": 16,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightArm": {
+     "roll": 20
+    }
+   },
+   {
+    "tick": 16,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftArm": {
+     "pitch": -155
+    }
+   },
+   {
+    "tick": 16,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftArm": {
+     "yaw": 10
+    }
+   },
+   {
+    "tick": 16,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftArm": {
+     "roll": -20
+    }
+   }
+  ]
+ }
+}

@@ -149,6 +149,7 @@ public final class PlayerStates {
             ok = false;
         }
         if (ok) {
+            com.cursedtech.net.PlayerAnim.play(p, a.id());
             if (!p.isCreative()) st.energy -= a.cost();
             st.cooldowns[index] = p.isCreative() ? Math.min(a.cooldown(), 20) : a.cooldown();
             sync(p);

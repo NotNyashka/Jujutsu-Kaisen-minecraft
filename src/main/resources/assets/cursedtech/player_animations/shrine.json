@@ -1,0 +1,98 @@
+{
+ "version": 3,
+ "name": "shrine",
+ "author": "notnyashka",
+ "description": "Cursed Tech: shrine",
+ "emote": {
+  "beginTick": 0,
+  "endTick": 38,
+  "stopTick": 43,
+  "isLoop": false,
+  "returnTick": 0,
+  "nsfw": false,
+  "degrees": true,
+  "easeBeforeKeyframe": false,
+  "moves": [
+   {
+    "tick": 6,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "rightArm": {
+     "pitch": -80
+    }
+   },
+   {
+    "tick": 6,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "rightArm": {
+     "yaw": -35
+    }
+   },
+   {
+    "tick": 6,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "leftArm": {
+     "pitch": -80
+    }
+   },
+   {
+    "tick": 6,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "leftArm": {
+     "yaw": 35
+    }
+   },
+   {
+    "tick": 6,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "body": {
+     "pitch": 2
+    }
+   },
+   {
+    "tick": 32,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightArm": {
+     "pitch": -80
+    }
+   },
+   {
+    "tick": 32,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightArm": {
+     "yaw": -35
+    }
+   },
+   {
+    "tick": 32,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftArm": {
+     "pitch": -80
+    }
+   },
+   {
+    "tick": 32,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftArm": {
+     "yaw": 35
+    }
+   },
+   {
+    "tick": 32,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "body": {
+     "pitch": 2
+    }
+   }
+  ]
+ }
+}

@@ -1,5 +1,12 @@
 package com.cursedtech.entity;
 
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
 import com.cursedtech.Fx;
 import com.cursedtech.Scheduler;
 import com.cursedtech.Tech;
@@ -46,7 +53,40 @@ import java.util.UUID;
  * Totality: when one of the pair falls, the survivor absorbs it and becomes Divine Dog: Totality.
  * Shikigami are never saved to disk and vanish when their summoner is gone.
  */
-public class DivineDogEntity extends WolfEntity {
+public class DivineDogEntity extends WolfEntity implements GeoEntity {
+    // ---- GeckoLib animation
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+    private boolean introPlayed;
+    private static final RawAnimation ANIM_IDLE = RawAnimation.begin().thenLoop("animation.divine_dog.idle");
+    private static final RawAnimation ANIM_WALK = RawAnimation.begin().thenLoop("animation.divine_dog.walk");
+    private static final RawAnimation ANIM_DEATH = RawAnimation.begin().thenPlayAndHold("animation.divine_dog.death");
+    private static final RawAnimation ANIM_BITE = RawAnimation.begin().thenPlay("animation.divine_dog.bite");
+    private static final RawAnimation ANIM_HOWL = RawAnimation.begin().thenPlay("animation.divine_dog.howl");
+    private static final RawAnimation ANIM_LUNGE = RawAnimation.begin().thenPlay("animation.divine_dog.lunge");
+    private static final RawAnimation ANIM_POUNCE = RawAnimation.begin().thenPlay("animation.divine_dog.pounce");
+    private static final RawAnimation ANIM_SPAWN = RawAnimation.begin().thenPlay("animation.divine_dog.spawn");
+    private static final RawAnimation ANIM_TOTALITY = RawAnimation.begin().thenPlay("animation.divine_dog.totality");
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "main", 5, state -> {
+            if (isDead()) return state.setAndContinue(ANIM_DEATH);
+            return state.setAndContinue(state.isMoving() ? ANIM_WALK : ANIM_IDLE);
+        }));
+        controllers.add(new AnimationController<>(this, "action", 2, state -> PlayState.STOP)
+            .triggerableAnim("bite", ANIM_BITE)
+            .triggerableAnim("howl", ANIM_HOWL)
+            .triggerableAnim("lunge", ANIM_LUNGE)
+            .triggerableAnim("pounce", ANIM_POUNCE)
+            .triggerableAnim("spawn", ANIM_SPAWN)
+            .triggerableAnim("totality", ANIM_TOTALITY));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return geoCache;
+    }
+
     public static final int WHITE = 0;
     public static final int BLACK = 1;
     public static final int TOTALITY = 2;
@@ -199,6 +239,12 @@ public class DivineDogEntity extends WolfEntity {
     public void tick() {
         super.tick();
         World world = getWorld();
+        if (!introPlayed && world instanceof ServerWorld introWorld) {
+            introPlayed = true;
+            triggerAnim("action", "spawn");
+            Fx.send(introWorld, Fx.RING, getPos().add(0, 0.05, 0), 0x120A20, 2.4f, 14);
+            Tech.sound(introWorld, getPos(), ModSounds.SHADOW, 0.8f, 1.2f);
+        }
         if (world.isClient) {
             int k = getKind();
             if (random.nextInt(k == WHITE ? 5 : 2) == 0) {
@@ -307,6 +353,7 @@ public class DivineDogEntity extends WolfEntity {
 
     /** White and Totality: a howl that slows, weakens and pushes back nearby enemies. */
     private void howl(ServerWorld w, LivingEntity owner, boolean totality) {
+        triggerAnim("action", "howl");
         Vec3d c = getPos();
         double r = totality ? 7 : 6;
         Fx.send(w, Fx.RING, c.add(0, 0.2, 0), totality ? MEGUMI_COLOR : WHITE_COLOR, (float) r, 14);
@@ -327,6 +374,12 @@ public class DivineDogEntity extends WolfEntity {
 
     /** Black and Totality: sinks into its shadow and bursts out behind the target. */
     private boolean shadowLunge(ServerWorld w, LivingEntity t) {
+        boolean ok = shadowLungeImpl(w, t);
+        if (ok) triggerAnim("action", "lunge");
+        return ok;
+    }
+
+    private boolean shadowLungeImpl(ServerWorld w, LivingEntity t) {
         Vec3d facing = t.getRotationVector();
         Vec3d flat = new Vec3d(facing.x, 0, facing.z);
         if (flat.lengthSquared() < 1.0E-4) flat = t.getPos().subtract(getPos()).multiply(1, 0, 1);
@@ -374,6 +427,7 @@ public class DivineDogEntity extends WolfEntity {
 
     /** Totality: leaps at the target and crushes everything around the landing spot. */
     private void pounce(ServerWorld w, LivingEntity t) {
+        triggerAnim("action", "pounce");
         Vec3d d = t.getPos().subtract(getPos());
         Vec3d flat = new Vec3d(d.x, 0, d.z);
         double len = flat.length();
@@ -413,6 +467,7 @@ public class DivineDogEntity extends WolfEntity {
 
     @Override
     public boolean tryAttack(Entity target) {
+        triggerAnim("action", "bite");
         boolean hit = super.tryAttack(target);
         if (hit && target instanceof LivingEntity t && getWorld() instanceof ServerWorld w) {
             int kind = getKind();
@@ -471,6 +526,7 @@ public class DivineDogEntity extends WolfEntity {
 
     /** The surviving dog absorbs its fallen partner. */
     public void becomeTotality(ServerWorld w) {
+        triggerAnim("action", "totality");
         setKind(TOTALITY);
         partner = null;
         applyStats();

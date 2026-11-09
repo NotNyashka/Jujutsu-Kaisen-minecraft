@@ -1,0 +1,162 @@
+{
+ "version": 3,
+ "name": "world_slash",
+ "author": "notnyashka",
+ "description": "Cursed Tech: world_slash",
+ "emote": {
+  "beginTick": 0,
+  "endTick": 24,
+  "stopTick": 29,
+  "isLoop": false,
+  "returnTick": 0,
+  "nsfw": false,
+  "degrees": true,
+  "easeBeforeKeyframe": false,
+  "moves": [
+   {
+    "tick": 8,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightArm": {
+     "pitch": -165
+    }
+   },
+   {
+    "tick": 8,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightArm": {
+     "yaw": 25
+    }
+   },
+   {
+    "tick": 8,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftArm": {
+     "pitch": -150
+    }
+   },
+   {
+    "tick": 8,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftArm": {
+     "yaw": -10
+    }
+   },
+   {
+    "tick": 8,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "body": {
+     "pitch": 4
+    }
+   },
+   {
+    "tick": 8,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "body": {
+     "yaw": 18
+    }
+   },
+   {
+    "tick": 12,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "rightArm": {
+     "pitch": -35
+    }
+   },
+   {
+    "tick": 12,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "rightArm": {
+     "yaw": -45
+    }
+   },
+   {
+    "tick": 12,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "leftArm": {
+     "pitch": -40
+    }
+   },
+   {
+    "tick": 12,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "leftArm": {
+     "yaw": -30
+    }
+   },
+   {
+    "tick": 12,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "body": {
+     "pitch": -12
+    }
+   },
+   {
+    "tick": 12,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "body": {
+     "yaw": -20
+    }
+   },
+   {
+    "tick": 18,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightArm": {
+     "pitch": -40
+    }
+   },
+   {
+    "tick": 18,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightArm": {
+     "yaw": -45
+    }
+   },
+   {
+    "tick": 18,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftArm": {
+     "pitch": -40
+    }
+   },
+   {
+    "tick": 18,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftArm": {
+     "yaw": -30
+    }
+   },
+   {
+    "tick": 18,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "body": {
+     "pitch": -10
+    }
+   },
+   {
+    "tick": 18,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "body": {
+     "yaw": -18
+    }
+   }
+  ]
+ }
+}

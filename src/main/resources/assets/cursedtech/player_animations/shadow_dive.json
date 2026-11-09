@@ -1,0 +1,98 @@
+{
+ "version": 3,
+ "name": "shadow_dive",
+ "author": "notnyashka",
+ "description": "Cursed Tech: shadow_dive",
+ "emote": {
+  "beginTick": 0,
+  "endTick": 14,
+  "stopTick": 19,
+  "isLoop": false,
+  "returnTick": 0,
+  "nsfw": false,
+  "degrees": true,
+  "easeBeforeKeyframe": false,
+  "moves": [
+   {
+    "tick": 5,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "body": {
+     "pitch": -30
+    }
+   },
+   {
+    "tick": 5,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "rightArm": {
+     "pitch": -60
+    }
+   },
+   {
+    "tick": 5,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "rightArm": {
+     "roll": 5
+    }
+   },
+   {
+    "tick": 5,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "leftArm": {
+     "pitch": -60
+    }
+   },
+   {
+    "tick": 5,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "leftArm": {
+     "roll": -5
+    }
+   },
+   {
+    "tick": 10,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "body": {
+     "pitch": -30
+    }
+   },
+   {
+    "tick": 10,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightArm": {
+     "pitch": -60
+    }
+   },
+   {
+    "tick": 10,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightArm": {
+     "roll": 5
+    }
+   },
+   {
+    "tick": 10,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftArm": {
+     "pitch": -60
+    }
+   },
+   {
+    "tick": 10,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftArm": {
+     "roll": -5
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,170 @@
+{
+ "version": 3,
+ "name": "garden",
+ "author": "notnyashka",
+ "description": "Cursed Tech: garden",
+ "emote": {
+  "beginTick": 0,
+  "endTick": 38,
+  "stopTick": 43,
+  "isLoop": false,
+  "returnTick": 0,
+  "nsfw": false,
+  "degrees": true,
+  "easeBeforeKeyframe": false,
+  "moves": [
+   {
+    "tick": 8,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "rightArm": {
+     "pitch": -90
+    }
+   },
+   {
+    "tick": 8,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "rightArm": {
+     "yaw": -25
+    }
+   },
+   {
+    "tick": 8,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "leftArm": {
+     "pitch": -90
+    }
+   },
+   {
+    "tick": 8,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "leftArm": {
+     "yaw": 25
+    }
+   },
+   {
+    "tick": 8,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "body": {
+     "pitch": 0
+    }
+   },
+   {
+    "tick": 14,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "rightArm": {
+     "pitch": -35
+    }
+   },
+   {
+    "tick": 14,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "rightArm": {
+     "yaw": -20
+    }
+   },
+   {
+    "tick": 14,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "leftArm": {
+     "pitch": -35
+    }
+   },
+   {
+    "tick": 14,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "leftArm": {
+     "yaw": 20
+    }
+   },
+   {
+    "tick": 14,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "body": {
+     "pitch": -22
+    }
+   },
+   {
+    "tick": 14,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "rightLeg": {
+     "pitch": -10
+    }
+   },
+   {
+    "tick": 14,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "leftLeg": {
+     "pitch": 10
+    }
+   },
+   {
+    "tick": 32,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightArm": {
+     "pitch": -35
+    }
+   },
+   {
+    "tick": 32,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightArm": {
+     "yaw": -20
+    }
+   },
+   {
+    "tick": 32,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftArm": {
+     "pitch": -35
+    }
+   },
+   {
+    "tick": 32,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftArm": {
+     "yaw": 20
+    }
+   },
+   {
+    "tick": 32,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "body": {
+     "pitch": -20
+    }
+   },
+   {
+    "tick": 32,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightLeg": {
+     "pitch": -10
+    }
+   },
+   {
+    "tick": 32,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftLeg": {
+     "pitch": 10
+    }
+   }
+  ]
+ }
+}

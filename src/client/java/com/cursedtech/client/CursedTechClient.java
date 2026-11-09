@@ -1,16 +1,13 @@
 package com.cursedtech.client;
 
+import com.cursedtech.client.anim.PlayerAnims;
 import com.cursedtech.client.fx.FxManager;
 import com.cursedtech.client.fx.ScreenShake;
 import com.cursedtech.client.particle.ShadowParticle;
 import com.cursedtech.client.particle.SparkParticle;
-import com.cursedtech.client.render.DivineDogModel;
 import com.cursedtech.client.render.DivineDogRenderer;
-import com.cursedtech.client.render.JogoModel;
 import com.cursedtech.client.render.JogoRenderer;
-import com.cursedtech.client.render.NueModel;
 import com.cursedtech.client.render.NueRenderer;
-import com.cursedtech.client.render.SpiritModel;
 import com.cursedtech.client.render.SpiritRenderer;
 import com.cursedtech.client.render.TechniqueProjectileRenderer;
 import com.cursedtech.client.screen.CharacterSelectScreen;
@@ -29,7 +26,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.particle.v1.FabricSpriteProvider;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
@@ -55,6 +51,7 @@ public class CursedTechClient implements ClientModInitializer {
             if (client.currentScreen == null) client.setScreen(new CharacterSelectScreen(payload.forced()));
             else ClientState.pendingSelect = payload.forced() ? 2 : 1;
         });
+        PlayerAnims.init();
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             ClientState.reset();
             FxManager.clear();
@@ -62,12 +59,8 @@ public class CursedTechClient implements ClientModInitializer {
         });
 
         EntityRendererRegistry.register(ModEntities.TECHNIQUE, TechniqueProjectileRenderer::new);
-        EntityModelLayerRegistry.registerModelLayer(SpiritModel.LAYER, SpiritModel::getTexturedModelData);
-        EntityModelLayerRegistry.registerModelLayer(JogoModel.LAYER, JogoModel::getTexturedModelData);
-        EntityModelLayerRegistry.registerModelLayer(NueModel.LAYER, NueModel::getTexturedModelData);
         EntityRendererRegistry.register(ModEntities.CURSED_SPIRIT, SpiritRenderer::new);
         EntityRendererRegistry.register(ModEntities.JOGO, JogoRenderer::new);
-        EntityModelLayerRegistry.registerModelLayer(DivineDogModel.LAYER, DivineDogModel::getTexturedModelData);
         EntityRendererRegistry.register(ModEntities.DIVINE_DOG, DivineDogRenderer::new);
         EntityRendererRegistry.register(ModEntities.NUE, NueRenderer::new);
         ParticleFactoryRegistry.getInstance().register(ModParticles.SHADOW, (FabricSpriteProvider sprites) -> new ShadowParticle.Factory(sprites));

@@ -1,5 +1,12 @@
 package com.cursedtech.entity;
 
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
 import com.cursedtech.Fx;
 import com.cursedtech.Tech;
 import com.cursedtech.ability.MegumiTechniques;
@@ -36,7 +43,32 @@ import java.util.UUID;
  * lightning. Sneaking off, running out of time or the summoner dying dismisses it. The client of the rider drives the
  * movement (like a horse), so flight is smooth even on a server.
  */
-public class NueEntity extends MobEntity {
+public class NueEntity extends MobEntity implements GeoEntity {
+    // ---- GeckoLib animation
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+    private boolean introPlayed;
+    private static final RawAnimation ANIM_FLY = RawAnimation.begin().thenLoop("animation.nue.fly");
+    private static final RawAnimation ANIM_HOVER = RawAnimation.begin().thenLoop("animation.nue.hover");
+    private static final RawAnimation ANIM_DEATH = RawAnimation.begin().thenPlayAndHold("animation.nue.death");
+    private static final RawAnimation ANIM_STRIKE = RawAnimation.begin().thenPlay("animation.nue.strike");
+    private static final RawAnimation ANIM_SPAWN = RawAnimation.begin().thenPlay("animation.nue.spawn");
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "main", 5, state -> {
+            if (isDead()) return state.setAndContinue(ANIM_DEATH);
+            return state.setAndContinue(state.isMoving() ? ANIM_FLY : ANIM_HOVER);
+        }));
+        controllers.add(new AnimationController<>(this, "action", 2, state -> PlayState.STOP)
+            .triggerableAnim("strike", ANIM_STRIKE)
+            .triggerableAnim("spawn", ANIM_SPAWN));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return geoCache;
+    }
+
     public static final int COLOR = 0xFFE45A;
     private static final double SPEED = 0.78;
     private static final int STRIKE_COOLDOWN = 26;
@@ -133,6 +165,12 @@ public class NueEntity extends MobEntity {
     public void tick() {
         super.tick();
         World w = getWorld();
+        if (!introPlayed && w instanceof ServerWorld introWorld) {
+            introPlayed = true;
+            triggerAnim("action", "spawn");
+            Tech.particle(introWorld, ParticleTypes.ELECTRIC_SPARK, getPos().add(0, 1, 0), 40, 1.4, 0.3);
+            Tech.sound(introWorld, getPos(), SoundEvents.ENTITY_PHANTOM_FLAP, 1.5f, 0.6f);
+        }
         if (w.isClient) {
             if (random.nextFloat() < 0.6f) {
                 double a = random.nextDouble() * Math.PI * 2, r = 1.0 + random.nextDouble() * 2.2;
@@ -182,6 +220,7 @@ public class NueEntity extends MobEntity {
     }
 
     private void strike(ServerWorld sw, ServerPlayerEntity m, LivingEntity t) {
+        triggerAnim("action", "strike");
         Vec3d from = getPos().add(0, 0.9, 0);
         Vec3d to = t.getPos().add(0, t.getHeight() * 0.55, 0);
         Fx.send(sw, Fx.BOLT, from, to.subtract(from), COLOR, 0.16f, 9, 0);

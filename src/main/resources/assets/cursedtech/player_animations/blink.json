@@ -1,0 +1,98 @@
+{
+ "version": 3,
+ "name": "blink",
+ "author": "notnyashka",
+ "description": "Cursed Tech: blink",
+ "emote": {
+  "beginTick": 0,
+  "endTick": 8,
+  "stopTick": 11,
+  "isLoop": false,
+  "returnTick": 0,
+  "nsfw": false,
+  "degrees": true,
+  "easeBeforeKeyframe": false,
+  "moves": [
+   {
+    "tick": 2,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "body": {
+     "pitch": -15
+    }
+   },
+   {
+    "tick": 2,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "rightArm": {
+     "pitch": 35
+    }
+   },
+   {
+    "tick": 2,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "rightArm": {
+     "roll": 12
+    }
+   },
+   {
+    "tick": 2,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "leftArm": {
+     "pitch": 35
+    }
+   },
+   {
+    "tick": 2,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "leftArm": {
+     "roll": -12
+    }
+   },
+   {
+    "tick": 6,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "body": {
+     "pitch": 0
+    }
+   },
+   {
+    "tick": 6,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightArm": {
+     "pitch": 0
+    }
+   },
+   {
+    "tick": 6,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightArm": {
+     "roll": 0
+    }
+   },
+   {
+    "tick": 6,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftArm": {
+     "pitch": 0
+    }
+   },
+   {
+    "tick": 6,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftArm": {
+     "roll": 0
+    }
+   }
+  ]
+ }
+}

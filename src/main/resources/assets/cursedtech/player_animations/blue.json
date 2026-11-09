@@ -1,0 +1,114 @@
+{
+ "version": 3,
+ "name": "blue",
+ "author": "notnyashka",
+ "description": "Cursed Tech: blue",
+ "emote": {
+  "beginTick": 0,
+  "endTick": 22,
+  "stopTick": 27,
+  "isLoop": false,
+  "returnTick": 0,
+  "nsfw": false,
+  "degrees": true,
+  "easeBeforeKeyframe": false,
+  "moves": [
+   {
+    "tick": 4,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "rightArm": {
+     "pitch": -100
+    }
+   },
+   {
+    "tick": 4,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "rightArm": {
+     "yaw": -12
+    }
+   },
+   {
+    "tick": 4,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "rightArm": {
+     "roll": 0
+    }
+   },
+   {
+    "tick": 4,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "leftArm": {
+     "pitch": -15
+    }
+   },
+   {
+    "tick": 4,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "leftArm": {
+     "roll": -8
+    }
+   },
+   {
+    "tick": 4,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "body": {
+     "pitch": 4
+    }
+   },
+   {
+    "tick": 18,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightArm": {
+     "pitch": -95
+    }
+   },
+   {
+    "tick": 18,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightArm": {
+     "yaw": -12
+    }
+   },
+   {
+    "tick": 18,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightArm": {
+     "roll": 0
+    }
+   },
+   {
+    "tick": 18,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftArm": {
+     "pitch": -15
+    }
+   },
+   {
+    "tick": 18,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftArm": {
+     "roll": -8
+    }
+   },
+   {
+    "tick": 18,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "body": {
+     "pitch": 4
+    }
+   }
+  ]
+ }
+}

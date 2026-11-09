@@ -1,0 +1,498 @@
+{
+ "version": 3,
+ "name": "combo",
+ "author": "notnyashka",
+ "description": "Cursed Tech: combo",
+ "emote": {
+  "beginTick": 0,
+  "endTick": 26,
+  "stopTick": 31,
+  "isLoop": false,
+  "returnTick": 0,
+  "nsfw": false,
+  "degrees": true,
+  "easeBeforeKeyframe": false,
+  "moves": [
+   {
+    "tick": 1,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "rightArm": {
+     "pitch": -95
+    }
+   },
+   {
+    "tick": 1,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "rightArm": {
+     "yaw": -10
+    }
+   },
+   {
+    "tick": 1,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "leftArm": {
+     "pitch": -25
+    }
+   },
+   {
+    "tick": 1,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "leftArm": {
+     "yaw": 0
+    }
+   },
+   {
+    "tick": 1,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "body": {
+     "yaw": -12
+    }
+   },
+   {
+    "tick": 1,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "body": {
+     "pitch": -4
+    }
+   },
+   {
+    "tick": 4,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "rightArm": {
+     "pitch": -25
+    }
+   },
+   {
+    "tick": 4,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "rightArm": {
+     "yaw": 0
+    }
+   },
+   {
+    "tick": 4,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "leftArm": {
+     "pitch": -95
+    }
+   },
+   {
+    "tick": 4,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "leftArm": {
+     "yaw": 10
+    }
+   },
+   {
+    "tick": 4,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "body": {
+     "yaw": 12
+    }
+   },
+   {
+    "tick": 4,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "body": {
+     "pitch": -4
+    }
+   },
+   {
+    "tick": 7,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "rightArm": {
+     "pitch": -95
+    }
+   },
+   {
+    "tick": 7,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "rightArm": {
+     "yaw": -10
+    }
+   },
+   {
+    "tick": 7,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "leftArm": {
+     "pitch": -25
+    }
+   },
+   {
+    "tick": 7,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "leftArm": {
+     "yaw": 0
+    }
+   },
+   {
+    "tick": 7,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "body": {
+     "yaw": -12
+    }
+   },
+   {
+    "tick": 7,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "body": {
+     "pitch": -4
+    }
+   },
+   {
+    "tick": 10,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "rightArm": {
+     "pitch": -25
+    }
+   },
+   {
+    "tick": 10,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "rightArm": {
+     "yaw": 0
+    }
+   },
+   {
+    "tick": 10,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "leftArm": {
+     "pitch": -95
+    }
+   },
+   {
+    "tick": 10,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "leftArm": {
+     "yaw": 10
+    }
+   },
+   {
+    "tick": 10,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "body": {
+     "yaw": 12
+    }
+   },
+   {
+    "tick": 10,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "body": {
+     "pitch": -4
+    }
+   },
+   {
+    "tick": 13,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "rightArm": {
+     "pitch": -95
+    }
+   },
+   {
+    "tick": 13,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "rightArm": {
+     "yaw": -10
+    }
+   },
+   {
+    "tick": 13,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "leftArm": {
+     "pitch": -25
+    }
+   },
+   {
+    "tick": 13,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "leftArm": {
+     "yaw": 0
+    }
+   },
+   {
+    "tick": 13,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "body": {
+     "yaw": -12
+    }
+   },
+   {
+    "tick": 13,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "body": {
+     "pitch": -4
+    }
+   },
+   {
+    "tick": 16,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "rightArm": {
+     "pitch": -25
+    }
+   },
+   {
+    "tick": 16,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "rightArm": {
+     "yaw": 0
+    }
+   },
+   {
+    "tick": 16,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "leftArm": {
+     "pitch": -95
+    }
+   },
+   {
+    "tick": 16,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "leftArm": {
+     "yaw": 10
+    }
+   },
+   {
+    "tick": 16,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "body": {
+     "yaw": 12
+    }
+   },
+   {
+    "tick": 16,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "body": {
+     "pitch": -4
+    }
+   },
+   {
+    "tick": 18,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightArm": {
+     "pitch": 20
+    }
+   },
+   {
+    "tick": 18,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightArm": {
+     "yaw": 0
+    }
+   },
+   {
+    "tick": 18,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightArm": {
+     "roll": 15
+    }
+   },
+   {
+    "tick": 18,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftArm": {
+     "pitch": -40
+    }
+   },
+   {
+    "tick": 18,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftArm": {
+     "yaw": 0
+    }
+   },
+   {
+    "tick": 18,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftArm": {
+     "roll": 0
+    }
+   },
+   {
+    "tick": 18,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "body": {
+     "yaw": 10
+    }
+   },
+   {
+    "tick": 18,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "body": {
+     "pitch": 5
+    }
+   },
+   {
+    "tick": 20,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "rightArm": {
+     "pitch": -165
+    }
+   },
+   {
+    "tick": 20,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "rightArm": {
+     "yaw": -5
+    }
+   },
+   {
+    "tick": 20,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "rightArm": {
+     "roll": 0
+    }
+   },
+   {
+    "tick": 20,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "leftArm": {
+     "pitch": 20
+    }
+   },
+   {
+    "tick": 20,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "leftArm": {
+     "yaw": 0
+    }
+   },
+   {
+    "tick": 20,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "leftArm": {
+     "roll": -10
+    }
+   },
+   {
+    "tick": 20,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "body": {
+     "yaw": -8
+    }
+   },
+   {
+    "tick": 20,
+    "easing": "OUTEXPO",
+    "turn": 0,
+    "body": {
+     "pitch": 6
+    }
+   },
+   {
+    "tick": 24,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightArm": {
+     "pitch": -160
+    }
+   },
+   {
+    "tick": 24,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightArm": {
+     "yaw": -5
+    }
+   },
+   {
+    "tick": 24,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightArm": {
+     "roll": 0
+    }
+   },
+   {
+    "tick": 24,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftArm": {
+     "pitch": 15
+    }
+   },
+   {
+    "tick": 24,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftArm": {
+     "yaw": 0
+    }
+   },
+   {
+    "tick": 24,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftArm": {
+     "roll": -10
+    }
+   },
+   {
+    "tick": 24,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "body": {
+     "yaw": -6
+    }
+   },
+   {
+    "tick": 24,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "body": {
+     "pitch": 5
+    }
+   }
+  ]
+ }
+}

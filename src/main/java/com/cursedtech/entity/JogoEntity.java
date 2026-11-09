@@ -1,5 +1,13 @@
 package com.cursedtech.entity;
 
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
+import net.minecraft.entity.Entity;
 import com.cursedtech.Fx;
 import com.cursedtech.Scheduler;
 import com.cursedtech.Tech;
@@ -33,7 +41,40 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 /** Jogo - volcano cursed spirit boss. */
-public class JogoEntity extends HostileEntity {
+public class JogoEntity extends HostileEntity implements GeoEntity {
+    // ---- GeckoLib animation
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+    private boolean introPlayed;
+    private static final RawAnimation ANIM_IDLE = RawAnimation.begin().thenLoop("animation.jogo.idle");
+    private static final RawAnimation ANIM_WALK = RawAnimation.begin().thenLoop("animation.jogo.walk");
+    private static final RawAnimation ANIM_DEATH = RawAnimation.begin().thenPlayAndHold("animation.jogo.death");
+    private static final RawAnimation ANIM_ATTACK = RawAnimation.begin().thenPlay("animation.jogo.attack");
+    private static final RawAnimation ANIM_VOLLEY = RawAnimation.begin().thenPlay("animation.jogo.volley");
+    private static final RawAnimation ANIM_ERUPTION = RawAnimation.begin().thenPlay("animation.jogo.eruption");
+    private static final RawAnimation ANIM_SUMMON = RawAnimation.begin().thenPlay("animation.jogo.summon");
+    private static final RawAnimation ANIM_SPAWN = RawAnimation.begin().thenPlay("animation.jogo.spawn");
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "main", 5, state -> {
+            if (isDead()) return state.setAndContinue(ANIM_DEATH);
+            return state.setAndContinue(state.isMoving() ? ANIM_WALK : ANIM_IDLE);
+        }));
+        controllers.add(new AnimationController<>(this, "action", 2, state -> PlayState.STOP)
+            .triggerableAnim("attack", ANIM_ATTACK)
+            .triggerableAnim("volley", ANIM_VOLLEY)
+            .triggerableAnim("eruption", ANIM_ERUPTION)
+            .triggerableAnim("summon", ANIM_SUMMON)
+            .triggerableAnim("spawn", ANIM_SPAWN));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return geoCache;
+    }
+
+    private int introRoar;
+
     private final ServerBossBar bossBar = new ServerBossBar(Text.translatable("entity.cursedtech.jogo"), BossBar.Color.RED, BossBar.Style.NOTCHED_10);
     private int attackTimer = 60;
 
@@ -68,6 +109,11 @@ public class JogoEntity extends HostileEntity {
         super.mobTick();
         bossBar.setPercent(getHealth() / getMaxHealth());
         if (!(getWorld() instanceof ServerWorld sw)) return;
+        if (!introPlayed) {
+            introPlayed = true;
+            intro(sw);
+        }
+        if (introRoar > 0 && --introRoar == 0) introRoar(sw);
         if (age % 3 == 0) Tech.particle(sw, ParticleTypes.FLAME, getPos().add(0, getHeight() + 0.2, 0), 2, 0.3, 0.02);
         LivingEntity target = getTarget();
         if (target == null || !target.isAlive()) return;
@@ -81,6 +127,7 @@ public class JogoEntity extends HostileEntity {
     }
 
     private void volley(ServerWorld sw, LivingEntity target, int count) {
+        triggerAnim("action", "volley");
         Vec3d eye = getEyePos();
         Vec3d to = target.getEyePos().subtract(eye).normalize();
         for (int i = 0; i < count; i++) {
@@ -91,6 +138,7 @@ public class JogoEntity extends HostileEntity {
     }
 
     private void eruption(ServerWorld sw, LivingEntity target) {
+        triggerAnim("action", "eruption");
         final Vec3d at = target.getPos();
         Fx.send(sw, Fx.RING, at.add(0, 0.1, 0), 0xFF5A00, 3.5f, 30);
         Tech.particle(sw, ParticleTypes.LAVA, at, 15, 1.2, 0);
@@ -110,7 +158,32 @@ public class JogoEntity extends HostileEntity {
         });
     }
 
+    /** Boss entrance: Jogo bursts out of the ground in a column of fire. */
+    private void intro(ServerWorld sw) {
+        triggerAnim("action", "spawn");
+        attackTimer = Math.max(attackTimer, 60);
+        introRoar = 38;
+        Vec3d c = getPos();
+        Fx.send(sw, Fx.RING, c.add(0, 0.1, 0), 0xFF5A00, 5f, 36);
+        Fx.send(sw, Fx.PILLAR, c, Vec3d.ZERO, 0xFF5A00, 2.2f, 34, 0);
+        Fx.shake(sw, c, 1.6f, 30, 28);
+        Tech.particle(sw, ParticleTypes.LAVA, c.add(0, 0.5, 0), 40, 1.2, 0.2);
+        Tech.particle(sw, ParticleTypes.LARGE_SMOKE, c.add(0, 1, 0), 50, 1.4, 0.05);
+        Tech.sound(sw, c, SoundEvents.ENTITY_WARDEN_EMERGE, 1.6f, 1.3f);
+        Tech.sound(sw, c, SoundEvents.BLOCK_LAVA_AMBIENT, 2f, 0.6f);
+    }
+
+    private void introRoar(ServerWorld sw) {
+        Vec3d c = getPos();
+        Fx.send(sw, Fx.RING, c.add(0, 0.2, 0), 0xFFAA33, 7f, 24);
+        Fx.shake(sw, c, 2f, 12, 28);
+        Tech.particle(sw, ParticleTypes.FLAME, c.add(0, 2.5, 0), 60, 1.0, 0.15);
+        Tech.sound(sw, c, SoundEvents.ENTITY_BLAZE_SHOOT, 2f, 0.5f);
+        Tech.sound(sw, c, SoundEvents.ENTITY_RAVAGER_ROAR, 1.6f, 0.8f);
+    }
+
     private void summon(ServerWorld sw) {
+        triggerAnim("action", "summon");
         int existing = sw.getEntitiesByClass(CursedSpiritEntity.class, getBoundingBox().expand(20), LivingEntity::isAlive).size();
         if (existing >= 4) { volley(sw, getTarget(), 3); return; }
         for (int i = 0; i < 2; i++) {
@@ -160,6 +233,19 @@ public class JogoEntity extends HostileEntity {
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
         if (hasCustomName()) bossBar.setName(getDisplayName());
+        introPlayed = nbt.getBoolean("CtIntro");
+    }
+
+    @Override
+    public void writeCustomDataToNbt(NbtCompound nbt) {
+        super.writeCustomDataToNbt(nbt);
+        nbt.putBoolean("CtIntro", true);
+    }
+
+    @Override
+    public boolean tryAttack(Entity target) {
+        triggerAnim("action", "attack");
+        return super.tryAttack(target);
     }
 
     @Override

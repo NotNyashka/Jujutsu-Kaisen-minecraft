@@ -10,6 +10,7 @@ public final class Network {
     public static void init() {
         PayloadTypeRegistry.playS2C().register(SyncPayload.ID, SyncPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(FxPayload.ID, FxPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(AnimPayload.ID, AnimPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(OpenSelectPayload.ID, OpenSelectPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(DomainStatePayload.ID, DomainStatePayload.CODEC);
         PayloadTypeRegistry.playC2S().register(CastPayload.ID, CastPayload.CODEC);
