@@ -329,6 +329,14 @@ public final class FxManager {
                     FxDraw.capRing(vc, m, e.pos, e.scale * 1.014, n, 0, 0.06 + th * 0.3, ClientUtil.argb(0xFFFFFF, 0.7f * (1 - prog / 0.4f)), ClientUtil.argb(white, 0f), 18);
                 }
             }
+            case 12 -> { // BOLT: jagged lightning arc from pos to pos + dir (Nue strikes)
+                long seed = e.seed + (long) (t / 1.5f);
+                float a = 1 - prog;
+                Vec3d end = e.pos.add(e.dir);
+                FxDraw.bolt(glow(p), m, e.pos, end, seed, e.scale * 2.6, ClientUtil.argb(col, 0.45f * a), cam, 0.35);
+                FxDraw.bolt(glow(p), m, e.pos, end, seed, e.scale, ClientUtil.argb(white, 0.95f * a), cam, 0.35);
+                FxDraw.sphere(glow(p), m, end, 0.25 + 0.5 * prog, ClientUtil.argb(white, 0.6f * a), 6, 10, -Math.PI / 2, true);
+            }
             default -> {}
         }
     }

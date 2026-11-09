@@ -5,6 +5,7 @@ import com.cursedtech.Scheduler;
 import com.cursedtech.Tech;
 import com.cursedtech.domain.DomainManager;
 import com.cursedtech.entity.DivineDogEntity;
+import com.cursedtech.entity.NueEntity;
 import com.cursedtech.registry.ModEntities;
 import com.cursedtech.registry.ModParticles;
 import com.cursedtech.registry.ModSounds;
@@ -93,36 +94,29 @@ public final class MegumiTechniques {
         return true;
     }
 
-    /** Nue: short flight on a thunder bird. */
+    /** Nue: summon the thunder owl and ride it - fly where you look (W/S/A/D), sneak to dismiss. */
     public static boolean nue(ServerPlayerEntity p, PlayerState st) {
+        return summonNue(p, 300) != null;
+    }
+
+    public static NueEntity summonNue(ServerPlayerEntity p, int life) {
         ServerWorld w = p.getServerWorld();
-        boolean survival = !p.isCreative() && !p.isSpectator();
-        if (survival) {
-            p.getAbilities().allowFlying = true;
-            p.getAbilities().flying = true;
-            p.sendAbilitiesUpdate();
-        }
-        Tech.push(p, new Vec3d(0, 0.9, 0));
+        if (p.getVehicle() instanceof NueEntity old) old.dismiss();
+        p.stopRiding();
+        NueEntity nue = ModEntities.NUE.create(w);
+        if (nue == null) return null;
+        nue.refreshPositionAndAngles(p.getX(), p.getY() + 0.3, p.getZ(), p.getYaw(), 0f);
+        nue.bind(p, life);
+        w.spawnEntity(nue);
+        p.startRiding(nue, true);
         Fx.send(w, Fx.RING, p.getPos(), SHADOW, 3.5f, 14);
+        Fx.send(w, Fx.BOLT, nue.getPos().add(0, 6, 0), new Vec3d(0, -5.2, 0), NueEntity.COLOR, 0.2f, 8, 0);
+        Tech.particle(w, ModParticles.SHADOW, p.getPos().add(0, 0.6, 0), 30, 1.2, 0.03);
+        Tech.particle(w, ParticleTypes.ELECTRIC_SPARK, p.getPos().add(0, 1.2, 0), 30, 1.5, 0.2);
         Tech.sound(w, p.getPos(), SoundEvents.ENTITY_PHANTOM_FLAP, 2f, 0.6f);
         Tech.sound(w, p.getPos(), SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, 0.4f, 1.8f);
-        Scheduler.repeat(24, 10, i -> {
-            if (!Tech.alive(p)) return;
-            Tech.particle(w, ParticleTypes.ELECTRIC_SPARK, p.getPos().add(0, 2.2, 0), 10, 0.8, 0.1);
-            Tech.particle(w, ModParticles.SHADOW, p.getPos().add(0, 2.3, 0), 3, 0.9, 0.01);
-            if (i % 4 == 0) Tech.sound(w, p.getPos(), SoundEvents.ENTITY_PHANTOM_FLAP, 1f, 0.7f);
-        });
-        Scheduler.later(240, () -> {
-            if (p.isRemoved()) return;
-            if (survival && !p.isCreative() && !p.isSpectator()) {
-                p.getAbilities().allowFlying = false;
-                p.getAbilities().flying = false;
-                p.sendAbilitiesUpdate();
-                p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 120, 0, false, false, true));
-            }
-            p.sendMessage(Text.translatable("msg.cursedtech.nue_end").formatted(Formatting.GRAY), true);
-        });
-        return true;
+        Tech.sound(w, p.getPos(), ModSounds.SHADOW, 1f, 1f);
+        return nue;
     }
 
     /** Sink into the shadows and burst out. */

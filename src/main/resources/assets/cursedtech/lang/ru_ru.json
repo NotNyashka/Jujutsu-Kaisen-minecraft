@@ -34,7 +34,7 @@
   "ability.cursedtech.divine_dogs": "Божественные псы",
   "ability.cursedtech.divine_dogs.desc": "Белый пёс чует и метит врагов, воем замедляет их. Чёрный ныряет в тень за спину цели, его укусы вызывают кровотечение. Если один падёт, второй станет Тотальностью.",
   "ability.cursedtech.nue": "Нуэ",
-  "ability.cursedtech.nue.desc": "Крылатый шикигами: полёт и удары молнией.",
+  "ability.cursedtech.nue.desc": "Призвать Нуэ и оседлать: летишь туда, куда смотришь (W/S/A/D), Нуэ бьёт молнией цель в прицеле или ближайшего монстра. Shift — отпустить.",
   "ability.cursedtech.shadow_dive": "Нырок в тень",
   "ability.cursedtech.shadow_dive.desc": "Погружение в тень и выход за спиной цели.",
   "ability.cursedtech.garden": "Расширение территории: Сад теней",
@@ -108,5 +108,7 @@
   "subtitles.cursedtech.domain_open": "Расширение территории",
   "subtitles.cursedtech.barrier_hit": "Удар по барьеру",
   "subtitles.cursedtech.barrier_break": "Барьер рушится",
-  "subtitles.cursedtech.shadow": "Шелест теней"
+  "subtitles.cursedtech.shadow": "Шелест теней",
+  "entity.cursedtech.nue": "Нуэ",
+  "msg.cursedtech.nue_fading": "Нуэ слабеет…"
 }

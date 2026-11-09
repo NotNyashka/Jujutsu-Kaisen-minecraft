@@ -21,6 +21,7 @@ public final class Fx {
     public static final int SPIRAL = 10;
     /** Ring spreading across a barrier from a hit (dir = surface normal, scale = dome radius, id = dome id). */
     public static final int RIPPLE = 11;
+    public static final int BOLT = 12;
 
     private static int nextId = 1;
 

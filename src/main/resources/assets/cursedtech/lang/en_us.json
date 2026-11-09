@@ -34,7 +34,7 @@
   "ability.cursedtech.divine_dogs": "Divine Dogs",
   "ability.cursedtech.divine_dogs.desc": "The white dog sniffs out and marks enemies and howls to slow them. The black dog dives through shadows behind its target and its bites bleed. If one falls, the other becomes Totality.",
   "ability.cursedtech.nue": "Nue",
-  "ability.cursedtech.nue.desc": "Winged shikigami: flight and lightning strikes.",
+  "ability.cursedtech.nue.desc": "Summon Nue and ride it: fly where you look (W/S/A/D); Nue strikes your target or the nearest monster with lightning. Sneak to dismiss.",
   "ability.cursedtech.shadow_dive": "Shadow Dive",
   "ability.cursedtech.shadow_dive.desc": "Sink into shadow and emerge behind the target.",
   "ability.cursedtech.garden": "Domain Expansion: Chimera Shadow Garden",
@@ -108,5 +108,7 @@
   "subtitles.cursedtech.domain_open": "Domain expands",
   "subtitles.cursedtech.barrier_hit": "Barrier struck",
   "subtitles.cursedtech.barrier_break": "Barrier shatters",
-  "subtitles.cursedtech.shadow": "Shadows stir"
+  "subtitles.cursedtech.shadow": "Shadows stir",
+  "entity.cursedtech.nue": "Nue",
+  "msg.cursedtech.nue_fading": "Nue is fading…"
 }

@@ -495,6 +495,7 @@ public final class DomainManager {
 
     private static void place(LivingEntity e, Vec3d t) {
         if (e.hasVehicle()) e.stopRiding();
+        if (e.hasPassengers()) e.removeAllPassengers(); // a pulled-back mount (Nue) must not carry its rider out
         if (e instanceof ServerPlayerEntity sp) sp.networkHandler.requestTeleport(t.x, t.y, t.z, sp.getYaw(), sp.getPitch());
         else e.requestTeleport(t.x, t.y, t.z);
         e.fallDistance = 0;

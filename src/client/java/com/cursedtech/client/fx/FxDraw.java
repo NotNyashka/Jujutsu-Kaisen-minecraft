@@ -276,4 +276,48 @@ public final class FxDraw {
         double cos = Math.cos(ang), sin = Math.sin(ang);
         return v.multiply(cos).add(k.crossProduct(v).multiply(sin)).add(k.multiply(k.dotProduct(v) * (1 - cos)));
     }
+
+    /** Jagged camera-facing lightning from a to b; the seed keeps the shape stable between frames. */
+    public static void bolt(VertexConsumer vc, Matrix4f m, Vec3d a, Vec3d b, long seed, double width, int argb, Vec3d cam, double jag) {
+        boltPath(vc, m, a, b, new Random(seed), width, argb, cam, jag, 2);
+    }
+
+    private static void boltPath(VertexConsumer vc, Matrix4f m, Vec3d a, Vec3d b, Random r, double width, int argb, Vec3d cam, double jag, int depth) {
+        Vec3d d = b.subtract(a);
+        double len = d.length();
+        if (len < 1.0E-4) return;
+        Vec3d dir = d.multiply(1 / len);
+        Vec3d s1 = perp(dir);
+        Vec3d s2 = dir.crossProduct(s1).normalize();
+        int segs = Math.max(4, (int) (len * 1.6));
+        double amp = jag * Math.min(1.0, len * 0.15) * 2;
+        Vec3d prev = a;
+        for (int i = 1; i <= segs; i++) {
+            double f = (double) i / segs;
+            Vec3d pt = a.add(d.multiply(f));
+            if (i < segs) {
+                double k = Math.sin(f * Math.PI) * amp;
+                pt = pt.add(s1.multiply((r.nextDouble() - 0.5) * 2 * k)).add(s2.multiply((r.nextDouble() - 0.5) * 2 * k));
+            }
+            segment(vc, m, prev, pt, width * (1 - 0.5 * f), argb, cam);
+            if (depth > 0 && i < segs && r.nextDouble() < 0.22) {
+                Vec3d br = pt.add(dir.multiply(len * 0.15 * r.nextDouble()))
+                    .add(s1.multiply((r.nextDouble() - 0.5) * len * 0.35))
+                    .add(s2.multiply((r.nextDouble() - 0.5) * len * 0.35));
+                boltPath(vc, m, pt, br, r, width * 0.55, argb, cam, jag * 0.7, depth - 1);
+            }
+            prev = pt;
+        }
+    }
+
+    /** Camera-facing ribbon segment from a to b. */
+    public static void segment(VertexConsumer vc, Matrix4f m, Vec3d a, Vec3d b, double w, int argb, Vec3d cam) {
+        Vec3d d = b.subtract(a);
+        Vec3d mid = a.add(b).multiply(0.5);
+        Vec3d side = d.crossProduct(mid.subtract(cam));
+        double l = side.length();
+        if (l < 1.0E-6) return;
+        side = side.multiply(w * 0.5 / l);
+        quad(vc, m, a.subtract(side), a.add(side), b.add(side), b.subtract(side), argb, argb, true);
+    }
 }

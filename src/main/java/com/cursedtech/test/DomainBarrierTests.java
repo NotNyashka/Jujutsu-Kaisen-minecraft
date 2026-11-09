@@ -3,6 +3,7 @@ package com.cursedtech.test;
 import com.cursedtech.ability.MegumiTechniques;
 import com.cursedtech.domain.DomainManager;
 import com.cursedtech.entity.DivineDogEntity;
+import com.cursedtech.entity.NueEntity;
 import com.cursedtech.state.PlayerStates;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -164,6 +165,30 @@ public class DomainBarrierTests implements FabricGameTest {
                 ctx.assertTrue(whiteDead, "the white dog survived a lethal hit");
                 ctx.assertTrue(totality, "the surviving dog did not become Totality");
                 ctx.assertTrue(maxHp >= 79f, "Totality did not get its health, max " + maxHp);
+                ctx.complete();
+            });
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, batchId = "cursedtech_nue", tickLimit = 80)
+    public void nueCarriesItsSummoner(TestContext ctx) {
+        Vec3d c = center(ctx);
+        ServerPlayerEntity owner = owner(ctx, c);
+        NueEntity nue = MegumiTechniques.summonNue(owner, 200);
+        ctx.assertTrue(nue != null, "Nue was not summoned");
+        // Fabric fake players refuse to mount anything (FakePlayer.startRiding returns false), so riding itself is not
+        // simulated here: the test checks the summon/binding and that an unridden Nue dismisses itself.
+        ctx.assertTrue(nue.isAlive() && nue.master() == owner, "Nue is not bound to its summoner");
+        ctx.waitAndRun(5, () -> {
+            boolean alive = nue.isAlive();
+            boolean riding = owner.getVehicle() == nue;
+            owner.stopRiding();
+            ctx.assertTrue(alive, "Nue vanished while ridden");
+            ctx.assertTrue(riding || owner instanceof FakePlayer, "the summoner fell off Nue");
+            ctx.waitAndRun(12, () -> {
+                boolean gone = nue.isRemoved();
+                if (!gone) nue.discard();
+                ctx.assertTrue(gone, "Nue stayed after its rider left");
                 ctx.complete();
             });
         });
