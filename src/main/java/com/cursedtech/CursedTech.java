@@ -1,0 +1,34 @@
+package com.cursedtech;
+
+import com.cursedtech.domain.DomainManager;
+import com.cursedtech.net.Network;
+import com.cursedtech.registry.ModAttachments;
+import com.cursedtech.registry.ModEntities;
+import com.cursedtech.registry.ModItems;
+import com.cursedtech.state.PlayerStates;
+import net.fabricmc.api.ModInitializer;
+import net.minecraft.util.Identifier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public class CursedTech implements ModInitializer {
+    public static final String MOD_ID = "cursedtech";
+    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+
+    public static Identifier id(String path) {
+        return Identifier.of(MOD_ID, path);
+    }
+
+    @Override
+    public void onInitialize() {
+        ModAttachments.init();
+        ModEntities.init();
+        ModItems.init();
+        Network.init();
+        Scheduler.init();
+        PlayerStates.init();
+        DomainManager.init();
+        ModCommands.init();
+        LOGGER.info("Cursed techniques loaded: {} characters", com.cursedtech.ability.Characters.ALL.size());
+    }
+}
