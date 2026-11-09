@@ -15,6 +15,16 @@ repositories {
 loom {
     splitEnvironmentSourceSets()
 
+    runs {
+        gametest {
+            server()
+            name "Game Test"
+            vmArg "-Dfabric-api.gametest"
+            vmArg "-Dfabric-api.gametest.report-file=" + file("build/gametest/junit.xml").absolutePath
+            runDir "build/gametest"
+        }
+    }
+
     mods {
         "cursedtech" {
             sourceSet sourceSets.main

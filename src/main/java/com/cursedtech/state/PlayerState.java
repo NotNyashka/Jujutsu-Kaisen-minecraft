@@ -8,6 +8,8 @@ public class PlayerState {
     public int lock;
     public int passiveTimer;
     public int syncTimer;
+    /** Ticks until the player may switch character again. Not cleared by reset(). */
+    public int switchCooldown;
 
     public void reset(float energy) {
         this.energy = energy;

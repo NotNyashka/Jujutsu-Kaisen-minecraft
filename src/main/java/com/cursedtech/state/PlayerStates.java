@@ -8,7 +8,10 @@ import com.cursedtech.ability.CharacterDef;
 import com.cursedtech.ability.Characters;
 import com.cursedtech.net.OpenSelectPayload;
 import com.cursedtech.net.SyncPayload;
+import com.cursedtech.config.ModConfig;
+import com.cursedtech.domain.DomainManager;
 import com.cursedtech.registry.ModAttachments;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -49,6 +52,7 @@ public final class PlayerStates {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) tick(p);
         });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> STATES.clear());
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             ServerPlayerEntity p = handler.getPlayer();
@@ -82,6 +86,7 @@ public final class PlayerStates {
     private static void tick(ServerPlayerEntity p) {
         PlayerState st = get(p);
         CharacterDef def = character(p);
+        if (st.switchCooldown > 0) st.switchCooldown--;
         if (def == null) {
             if (++st.syncTimer >= 20) {
                 st.syncTimer = 0;
@@ -153,8 +158,35 @@ public final class PlayerStates {
     public static void select(ServerPlayerEntity p, String id) {
         CharacterDef def = Characters.get(id);
         if (def == null) return;
+        CharacterDef prev = character(p);
+        PlayerState st = get(p);
+        if (prev != null && prev.id().equals(id)) {
+            p.sendMessage(Text.translatable("msg.cursedtech.switch_same").formatted(Formatting.GRAY), true);
+            return;
+        }
+        if (prev != null && !p.isCreative()) {
+            if (DomainManager.isInvolved(p)) {
+                p.sendMessage(Text.translatable("msg.cursedtech.switch_domain").formatted(Formatting.RED), true);
+                return;
+            }
+            if (st.switchCooldown > 0) {
+                p.sendMessage(Text.translatable("msg.cursedtech.switch_cooldown", (st.switchCooldown + 19) / 20)
+                    .formatted(Formatting.RED), true);
+                return;
+            }
+        }
         p.setAttached(ModAttachments.CHARACTER, id);
-        get(p).reset(def.maxEnergy());
+        if (prev == null || p.isCreative()) {
+            st.reset(def.maxEnergy());
+        } else {
+            // switching keeps burnout, empties energy and puts every technique on cooldown
+            int lock = st.lock;
+            st.reset(0);
+            st.lock = lock;
+            java.util.Arrays.fill(st.cooldowns, ModConfig.get().switchPenaltyTicks);
+            st.switchCooldown = ModConfig.get().switchCooldownTicks;
+            p.sendMessage(Text.translatable("msg.cursedtech.switch_penalty").formatted(Formatting.GRAY), false);
+        }
         sync(p);
         Vec3d c = p.getPos();
         Fx.send(p.getServerWorld(), Fx.RING, c.add(0, 0.1, 0), def.color(), 4f, 20);

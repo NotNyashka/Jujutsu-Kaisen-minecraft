@@ -8,6 +8,7 @@ import com.cursedtech.client.render.TechniqueProjectileRenderer;
 import com.cursedtech.client.screen.CharacterSelectScreen;
 import com.cursedtech.client.screen.RadialMenuScreen;
 import com.cursedtech.client.screen.TechniqueMenuScreen;
+import com.cursedtech.net.DomainStatePayload;
 import com.cursedtech.net.FxPayload;
 import com.cursedtech.net.OpenSelectPayload;
 import com.cursedtech.net.SyncPayload;
@@ -36,6 +37,7 @@ public class CursedTechClient implements ClientModInitializer {
 
         ClientPlayNetworking.registerGlobalReceiver(SyncPayload.ID, (payload, context) -> ClientState.apply(payload));
         ClientPlayNetworking.registerGlobalReceiver(FxPayload.ID, (payload, context) -> FxManager.handle(payload));
+        ClientPlayNetworking.registerGlobalReceiver(DomainStatePayload.ID, (payload, context) -> ClientDomains.apply(payload));
         ClientPlayNetworking.registerGlobalReceiver(OpenSelectPayload.ID, (payload, context) -> {
             MinecraftClient client = context.client();
             if (client.currentScreen == null) client.setScreen(new CharacterSelectScreen(payload.forced()));
@@ -44,6 +46,7 @@ public class CursedTechClient implements ClientModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             ClientState.reset();
             FxManager.clear();
+            ClientDomains.clear();
         });
 
         EntityRendererRegistry.register(ModEntities.TECHNIQUE, TechniqueProjectileRenderer::new);

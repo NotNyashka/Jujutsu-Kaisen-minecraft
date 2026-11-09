@@ -2,6 +2,7 @@ package com.cursedtech.entity;
 
 import com.cursedtech.Fx;
 import com.cursedtech.Tech;
+import com.cursedtech.domain.DomainManager;
 import com.cursedtech.registry.ModEntities;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
@@ -111,6 +112,10 @@ public class TechniqueProjectileEntity extends ProjectileEntity {
         if (w instanceof ServerWorld sw) {
             if (age > life) {
                 if (getKind() == RED || getKind() == FIRE_ARROW) impact(sw, pos, null);
+                discard();
+                return;
+            }
+            if (DomainManager.blockProjectile(sw, pos, next, getOwner(), power)) {
                 discard();
                 return;
             }

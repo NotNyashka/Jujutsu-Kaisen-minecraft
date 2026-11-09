@@ -86,5 +86,17 @@
   "gui.cursedtech.cost": "Energy: %s",
   "gui.cursedtech.cooldown": "CD: %ss",
   "hud.cursedtech.locked": "TECHNIQUES SEALED",
-  "hud.cursedtech.hint": "[%s] techniques"
+  "hud.cursedtech.hint": "[%s] techniques",
+  "msg.cursedtech.barrier_blocks": "The barrier will not let you out!",
+  "msg.cursedtech.barrier_outside": "The domain barrier keeps you out",
+  "msg.cursedtech.barrier_hp": "Barrier: %s%%",
+  "msg.cursedtech.barrier_broken": "The domain barrier shattered!",
+  "msg.cursedtech.burnout": "Technique burnout: %s s",
+  "msg.cursedtech.trapped": "You are locked inside a domain. Leaving the game = death.",
+  "msg.cursedtech.switch_domain": "You cannot switch character during a domain expansion",
+  "msg.cursedtech.switch_cooldown": "You can switch character again in %s s",
+  "msg.cursedtech.switch_same": "This character is already selected",
+  "msg.cursedtech.switch_penalty": "Character switched: techniques are recharging, energy is empty",
+  "death.attack.cursedtech.domain_escape": "%1$s tried to escape a domain expansion",
+  "death.attack.cursedtech.domain_escape.player": "%1$s tried to escape %2$s's domain expansion"
 }

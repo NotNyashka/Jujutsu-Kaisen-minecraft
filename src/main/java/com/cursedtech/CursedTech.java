@@ -1,5 +1,6 @@
 package com.cursedtech;
 
+import com.cursedtech.config.ModConfig;
 import com.cursedtech.domain.DomainManager;
 import com.cursedtech.net.Network;
 import com.cursedtech.registry.ModAttachments;
@@ -21,6 +22,7 @@ public class CursedTech implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        ModConfig.load();
         ModAttachments.init();
         ModEntities.init();
         ModItems.init();

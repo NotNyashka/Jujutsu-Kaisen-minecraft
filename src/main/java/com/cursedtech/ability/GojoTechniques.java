@@ -136,6 +136,7 @@ public final class GojoTechniques {
         Vec3d target = null;
         for (double d = dist; d > 0.8; d -= 0.5) {
             Vec3d cand = start.add(dir.multiply(d));
+            if (!DomainManager.canMoveTo(p, cand)) continue;
             Box box = p.getBoundingBox().offset(cand.subtract(start));
             if (w.isSpaceEmpty(p, box)) { target = cand; break; }
             if (w.isSpaceEmpty(p, box.offset(0, 1.1, 0))) { target = cand.add(0, 1.1, 0); break; }

@@ -1,0 +1,139 @@
+package com.cursedtech.test;
+
+import com.cursedtech.domain.DomainManager;
+import com.cursedtech.state.PlayerStates;
+import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.passive.PigEntity;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.test.GameTest;
+import net.minecraft.test.TestContext;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+
+/** Domain barrier rules. Run: gradlew runGametest (each test in its own batch so domains don't overlap). */
+public class DomainBarrierTests implements FabricGameTest {
+    private static final DomainManager.Type TYPE = DomainManager.Type.VOID;
+    private static final double R = TYPE.radius;
+
+    private static Vec3d center(TestContext ctx) {
+        return ctx.getAbsolute(new Vec3d(4.5, 1, 4.5));
+    }
+
+    private static ServerPlayerEntity owner(TestContext ctx, Vec3d c) {
+        ServerPlayerEntity p = FakePlayer.get(ctx.getWorld());
+        DomainManager.closeFor(p.getUuid());
+        PlayerStates.get(p).lock = 0;
+        p.refreshPositionAndAngles(c.x, c.y, c.z, 0f, 0f);
+        return p;
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, batchId = "cursedtech_teleport")
+    public void trappedMobIsPulledBackAfterTeleport(TestContext ctx) {
+        Vec3d c = center(ctx);
+        ServerPlayerEntity owner = owner(ctx, c);
+        PigEntity pig = ctx.spawnEntity(EntityType.PIG, new BlockPos(6, 1, 4));
+        DomainManager.Domain d = DomainManager.open(owner, TYPE, false);
+        ctx.assertTrue(d != null && d.isTrapped(pig), "pig was not trapped by the domain");
+        pig.requestTeleport(c.x + R + 2, c.y, c.z);
+        ctx.waitAndRun(3, () -> {
+            double dist = pig.getPos().distanceTo(c);
+            DomainManager.close(d, false);
+            ctx.assertTrue(dist < R, "pig escaped after a teleport, distance " + dist);
+            ctx.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, batchId = "cursedtech_knockback", tickLimit = 80)
+    public void trappedMobCannotBeKnockedOut(TestContext ctx) {
+        Vec3d c = center(ctx);
+        ServerPlayerEntity owner = owner(ctx, c);
+        PigEntity pig = ctx.spawnEntity(EntityType.PIG, new BlockPos(5, 1, 4));
+        DomainManager.Domain d = DomainManager.open(owner, TYPE, false);
+        ctx.assertTrue(d != null && d.isTrapped(pig), "pig was not trapped by the domain");
+        for (int i = 1; i <= 12; i++) {
+            ctx.waitAndRun(i, () -> {
+                pig.setVelocity(3.0, 0.2, 0.0);
+                pig.velocityModified = true;
+            });
+        }
+        ctx.waitAndRun(16, () -> {
+            double dist = pig.getPos().distanceTo(c);
+            DomainManager.close(d, false);
+            ctx.assertTrue(dist < R, "pig was knocked out of the barrier, distance " + dist);
+            ctx.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, batchId = "cursedtech_outsider", tickLimit = 80)
+    public void outsiderCannotEnter(TestContext ctx) {
+        Vec3d c = center(ctx);
+        ServerPlayerEntity owner = owner(ctx, c);
+        PigEntity pig = ctx.spawnEntity(EntityType.PIG, new BlockPos(4, 1, 4 + (int) R + 4));
+        ctx.waitAndRun(10, () -> {
+            DomainManager.Domain d = DomainManager.open(owner, TYPE, false);
+            ctx.assertTrue(d != null && !d.isTrapped(pig), "a pig outside the dome must not be trapped");
+            pig.requestTeleport(c.x + 1, c.y, c.z);
+            ctx.waitAndRun(3, () -> {
+                double dist = pig.getPos().distanceTo(c);
+                DomainManager.close(d, false);
+                ctx.assertTrue(dist > R, "an outsider got inside the barrier, distance " + dist);
+                ctx.complete();
+            });
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, batchId = "cursedtech_rules")
+    public void barrierRules(TestContext ctx) {
+        Vec3d c = center(ctx);
+        ServerPlayerEntity owner = owner(ctx, c);
+        PigEntity pig = ctx.spawnEntity(EntityType.PIG, new BlockPos(5, 1, 4));
+        DomainManager.Domain d = DomainManager.open(owner, TYPE, false);
+        ctx.assertTrue(d != null && d.isTrapped(pig), "pig was not trapped by the domain");
+        boolean portals = pig.canUsePortals(false);
+        boolean moveOut = DomainManager.canMoveTo(pig, c.add(R + 3, 0, 0));
+        boolean moveIn = DomainManager.canMoveTo(pig, c.add(2, 0, 0));
+        float hp = d.hp();
+        boolean blockedIn = DomainManager.blockProjectile(ctx.getWorld(), c.add(R + 2, 0, 0), c.add(R - 2, 0, 0), null, 5f);
+        float hpAfter = d.hp();
+        boolean blockedOut = DomainManager.blockProjectile(ctx.getWorld(), c.add(R - 2, 0, 0), c.add(R + 2, 0, 0), pig, 5f);
+        boolean freeInside = !DomainManager.blockProjectile(ctx.getWorld(), c.add(1, 0, 0), c.add(3, 0, 0), pig, 5f);
+        pig.kill();
+        ctx.waitAndRun(2, () -> {
+            boolean released = !d.isTrapped(pig);
+            DomainManager.close(d, false);
+            ctx.assertTrue(!portals, "a trapped mob can use portals");
+            ctx.assertTrue(!moveOut, "a technique teleport out of the barrier was allowed");
+            ctx.assertTrue(moveIn, "a teleport inside the barrier was blocked");
+            ctx.assertTrue(blockedIn && hpAfter < hp, "a projectile from outside was not stopped or did not damage the barrier");
+            ctx.assertTrue(blockedOut, "a projectile from inside passed through the barrier");
+            ctx.assertTrue(freeInside, "a projectile inside the dome was blocked");
+            ctx.assertTrue(released, "a dead mob is still counted as trapped");
+            ctx.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, batchId = "cursedtech_break")
+    public void barrierBreaksFromOutside(TestContext ctx) {
+        Vec3d c = center(ctx);
+        ServerPlayerEntity owner = owner(ctx, c);
+        DomainManager.Domain d = DomainManager.open(owner, TYPE, false);
+        ctx.assertTrue(d != null, "domain did not open");
+        Vec3d wall = c.add(R, 0, 0);
+        int hits = 0;
+        while (d.isActive() && hits < 100) {
+            DomainManager.hitBarrier(d, wall, 8f, null, false);
+            hits++;
+        }
+        ctx.assertTrue(!d.isActive(), "the barrier never broke");
+        ctx.assertTrue(hits > 1, "the barrier broke from a single normal hit");
+        ctx.assertTrue(PlayerStates.get(owner).lock > 0, "the owner got no burnout");
+        DomainManager.Domain d2 = DomainManager.open(owner, TYPE, false);
+        ctx.assertTrue(d2 != null, "the second domain did not open");
+        DomainManager.hitBarrier(d2, wall, 1f, null, true);
+        ctx.assertTrue(!d2.isActive(), "the Inverted Spear did not shatter the barrier");
+        PlayerStates.get(owner).lock = 0;
+        ctx.complete();
+    }
+}

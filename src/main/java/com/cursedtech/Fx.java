@@ -28,9 +28,13 @@ public final class Fx {
         return nextId++;
     }
 
-    public static void send(ServerWorld world, int type, Vec3d pos, Vec3d dir, int color, float scale, int duration, int id) {
-        FxPayload payload = new FxPayload(type, pos.x, pos.y, pos.z, (float) dir.x, (float) dir.y, (float) dir.z,
+    private static FxPayload payload(int type, Vec3d pos, Vec3d dir, int color, float scale, int duration, int id) {
+        return new FxPayload(type, pos.x, pos.y, pos.z, (float) dir.x, (float) dir.y, (float) dir.z,
             color, scale, duration, id);
+    }
+
+    public static void send(ServerWorld world, int type, Vec3d pos, Vec3d dir, int color, float scale, int duration, int id) {
+        FxPayload payload = payload(type, pos, dir, color, scale, duration, id);
         for (ServerPlayerEntity p : world.getPlayers()) {
             if (p.squaredDistanceTo(pos) < 160 * 160) ServerPlayNetworking.send(p, payload);
         }
@@ -40,9 +44,25 @@ public final class Fx {
         send(world, type, pos, Vec3d.ZERO, color, scale, duration, 0);
     }
 
+    /** Sends an effect to every player in the world regardless of distance (used for persistent domains). */
+    public static void sendAll(ServerWorld world, int type, Vec3d pos, Vec3d dir, int color, float scale, int duration, int id) {
+        FxPayload payload = payload(type, pos, dir, color, scale, duration, id);
+        for (ServerPlayerEntity p : world.getPlayers()) ServerPlayNetworking.send(p, payload);
+    }
+
+    /** Sends an effect to a single player (late joiners, dimension changes). */
+    public static void sendTo(ServerPlayerEntity p, int type, Vec3d pos, Vec3d dir, int color, float scale, int duration, int id) {
+        ServerPlayNetworking.send(p, payload(type, pos, dir, color, scale, duration, id));
+    }
+
     public static void remove(ServerWorld world, int id) {
         FxPayload payload = new FxPayload(REMOVE, 0, 0, 0, 0, 0, 0, 0, 0, 0, id);
         for (ServerPlayerEntity p : world.getPlayers()) ServerPlayNetworking.send(p, payload);
+    }
+
+    /** Removes a persistent effect for one player only (e.g. when they leave the dimension). */
+    public static void removeFor(ServerPlayerEntity p, int id) {
+        ServerPlayNetworking.send(p, new FxPayload(REMOVE, 0, 0, 0, 0, 0, 0, 0, 0, 0, id));
     }
 
     public static void shake(ServerWorld world, Vec3d pos, float intensity, int duration, double radius) {

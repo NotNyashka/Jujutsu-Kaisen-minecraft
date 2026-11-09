@@ -11,9 +11,11 @@
   "environment": "*",
   "entrypoints": {
     "main": ["com.cursedtech.CursedTech"],
-    "client": ["com.cursedtech.client.CursedTechClient"]
+    "client": ["com.cursedtech.client.CursedTechClient"],
+    "fabric-gametest": ["com.cursedtech.test.DomainBarrierTests"]
   },
   "mixins": [
+    "cursedtech.mixins.json",
     { "config": "cursedtech.client.mixins.json", "environment": "client" }
   ],
   "depends": {

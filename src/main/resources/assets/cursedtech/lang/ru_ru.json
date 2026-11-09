@@ -86,5 +86,17 @@
   "gui.cursedtech.cost": "Энергия: %s",
   "gui.cursedtech.cooldown": "КД: %s с",
   "hud.cursedtech.locked": "ТЕХНИКИ ЗАБЛОКИРОВАНЫ",
-  "hud.cursedtech.hint": "[%s] техники"
+  "hud.cursedtech.hint": "[%s] техники",
+  "msg.cursedtech.barrier_blocks": "Барьер не выпускает!",
+  "msg.cursedtech.barrier_outside": "Барьер территории не пускает внутрь",
+  "msg.cursedtech.barrier_hp": "Прочность барьера: %s%%",
+  "msg.cursedtech.barrier_broken": "Барьер территории разрушен!",
+  "msg.cursedtech.burnout": "Выгорание техники: %s с",
+  "msg.cursedtech.trapped": "Ты заперт в расширении территории. Выход из игры = смерть.",
+  "msg.cursedtech.switch_domain": "Нельзя сменить персонажа во время расширения территории",
+  "msg.cursedtech.switch_cooldown": "Сменить персонажа можно через %s с",
+  "msg.cursedtech.switch_same": "Этот персонаж уже выбран",
+  "msg.cursedtech.switch_penalty": "Смена персонажа: техники перезаряжаются, энергия на нуле",
+  "death.attack.cursedtech.domain_escape": "%1$s попытался сбежать из расширения территории",
+  "death.attack.cursedtech.domain_escape.player": "%1$s попытался сбежать из расширения территории %2$s"
 }

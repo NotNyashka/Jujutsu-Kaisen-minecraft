@@ -111,6 +111,11 @@ public final class Tech {
         target.damage(attacker.getDamageSources().indirectMagic(attacker, attacker), amount);
     }
 
+    /** Sustained technique damage that respects invulnerability frames (domains). */
+    public static void hurtSustained(LivingEntity target, Entity attacker, float amount) {
+        target.damage(attacker.getDamageSources().indirectMagic(attacker, attacker), amount);
+    }
+
     /** Physical punch damage. */
     public static void punch(LivingEntity target, PlayerEntity attacker, float amount) {
         target.timeUntilRegen = 0;
