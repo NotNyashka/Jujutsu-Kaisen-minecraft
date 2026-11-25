@@ -22,6 +22,10 @@ public final class Fx {
     /** Ring spreading across a barrier from a hit (dir = surface normal, scale = dome radius, id = dome id). */
     public static final int RIPPLE = 11;
     public static final int BOLT = 12;
+    /** Advances a persistent territory's scenery at the moment of its server-side strike. */
+    public static final int DOMAIN_PULSE = 13;
+    /** Beam with an explicit reach vector and gameplay radius. */
+    public static final int WIDE_BEAM = 14;
 
     private static int nextId = 1;
 
@@ -45,6 +49,10 @@ public final class Fx {
 
     public static void send(ServerWorld world, int type, Vec3d pos, int color, float scale, int duration) {
         send(world, type, pos, Vec3d.ZERO, color, scale, duration, 0);
+    }
+
+    public static void wideBeam(ServerWorld world, Vec3d from, Vec3d to, int color, float radius, int duration) {
+        send(world, WIDE_BEAM, from, to.subtract(from), color, radius, duration, 0);
     }
 
     /** Sends an effect to every player in the world regardless of distance (used for persistent domains). */
@@ -80,7 +88,7 @@ public final class Fx {
     }
 
     public static void flash(ServerPlayerEntity p, int color, float alpha) {
-        ServerPlayNetworking.send(p, new FxPayload(FLASH, 0, 0, 0, 0, 0, 0, color, alpha, 10, 0));
+        ServerPlayNetworking.send(p, new FxPayload(FLASH, 0, 0, 0, 0, 0, 0, color, Math.min(0.4f, alpha), 10, 0));
     }
 
     public static void flashArea(ServerWorld world, Vec3d pos, double radius, int color, float alpha) {

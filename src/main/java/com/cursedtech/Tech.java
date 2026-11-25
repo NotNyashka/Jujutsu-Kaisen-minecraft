@@ -1,5 +1,7 @@
 package com.cursedtech;
 
+import com.cursedtech.entity.RikaEntity;
+import com.cursedtech.item.CursedClothingItem;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -97,6 +99,7 @@ public final class Tech {
     public static boolean isAlly(Entity owner, Entity e) {
         if (owner == null || e == null) return false;
         if (e == owner) return true;
+        if (e instanceof RikaEntity rika && rika.isBoundTo(owner)) return true;
         return e instanceof TameableEntity t && t.isTamed() && t.getOwner() == owner;
     }
 
@@ -108,12 +111,12 @@ public final class Tech {
     /** Magic technique damage (ignores armor). */
     public static void hurt(LivingEntity target, Entity attacker, float amount) {
         target.timeUntilRegen = 0;
-        target.damage(attacker.getDamageSources().indirectMagic(attacker, attacker), amount);
+        target.damage(attacker.getDamageSources().indirectMagic(attacker, attacker), CursedClothingItem.reduceTechniqueDamage(target, amount));
     }
 
     /** Sustained technique damage that respects invulnerability frames (domains). */
     public static void hurtSustained(LivingEntity target, Entity attacker, float amount) {
-        target.damage(attacker.getDamageSources().indirectMagic(attacker, attacker), amount);
+        target.damage(attacker.getDamageSources().indirectMagic(attacker, attacker), CursedClothingItem.reduceTechniqueDamage(target, amount));
     }
 
     /** Physical punch damage. */

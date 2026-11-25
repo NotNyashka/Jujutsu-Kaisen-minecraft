@@ -20,7 +20,7 @@ public final class ModConfig {
     public float barrierHp = 60f;
     /** Owner burnout after the domain ends (techniques locked), ticks. */
     public int burnoutTicks = 300;
-    /** Malevolent Shrine damage per second to an unarmored target. */
+    /** Base Shrine damage per second, before its 3x multiplier and target armor. */
     public float shrineDps = 3.5f;
     /** Cooldown put on every technique after switching character, ticks. */
     public int switchPenaltyTicks = 200;

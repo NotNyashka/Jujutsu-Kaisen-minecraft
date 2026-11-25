@@ -14,6 +14,47 @@
   "easeBeforeKeyframe": false,
   "moves": [
    {
+    "tick": 1,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "head": {
+     "pitch": 8,
+     "yaw": -9
+    }
+   },
+   {
+    "tick": 1,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "rightLeg": {
+     "bend": 26
+    }
+   },
+   {
+    "tick": 1,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "leftLeg": {
+     "bend": 12
+    }
+   },
+   {
+    "tick": 1,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "rightArm": {
+     "bend": 18
+    }
+   },
+   {
+    "tick": 1,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "leftArm": {
+     "bend": 53
+    }
+   },
+   {
     "tick": 3,
     "easing": "OUTQUAD",
     "turn": 0,
@@ -131,6 +172,98 @@
     "turn": 0,
     "body": {
      "pitch": -6
+    }
+   },
+   {
+    "tick": 16,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "head": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    }
+   },
+   {
+    "tick": 16,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "body": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    }
+   },
+   {
+    "tick": 16,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightArm": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    }
+   },
+   {
+    "tick": 16,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightArm": {
+     "bend": 0
+    }
+   },
+   {
+    "tick": 16,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftArm": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    }
+   },
+   {
+    "tick": 16,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftArm": {
+     "bend": 0
+    }
+   },
+   {
+    "tick": 16,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightLeg": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    }
+   },
+   {
+    "tick": 16,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightLeg": {
+     "bend": 0
+    }
+   },
+   {
+    "tick": 16,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftLeg": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    }
+   },
+   {
+    "tick": 16,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftLeg": {
+     "bend": 0
     }
    }
   ]

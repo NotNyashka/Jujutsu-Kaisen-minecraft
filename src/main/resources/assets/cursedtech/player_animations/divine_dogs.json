@@ -54,6 +54,47 @@
     }
    },
    {
+    "tick": 5,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "head": {
+     "pitch": 12,
+     "yaw": 0
+    }
+   },
+   {
+    "tick": 5,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "rightLeg": {
+     "bend": 26
+    }
+   },
+   {
+    "tick": 5,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "leftLeg": {
+     "bend": 26
+    }
+   },
+   {
+    "tick": 5,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "rightArm": {
+     "bend": 72
+    }
+   },
+   {
+    "tick": 5,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "leftArm": {
+     "bend": 72
+    }
+   },
+   {
     "tick": 12,
     "easing": "INOUTSINE",
     "turn": 0,
@@ -131,6 +172,98 @@
     "turn": 0,
     "body": {
      "pitch": -8
+    }
+   },
+   {
+    "tick": 22,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "head": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    }
+   },
+   {
+    "tick": 22,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "body": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    }
+   },
+   {
+    "tick": 22,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightArm": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    }
+   },
+   {
+    "tick": 22,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightArm": {
+     "bend": 0
+    }
+   },
+   {
+    "tick": 22,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftArm": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    }
+   },
+   {
+    "tick": 22,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftArm": {
+     "bend": 0
+    }
+   },
+   {
+    "tick": 22,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightLeg": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    }
+   },
+   {
+    "tick": 22,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightLeg": {
+     "bend": 0
+    }
+   },
+   {
+    "tick": 22,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftLeg": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    }
+   },
+   {
+    "tick": 22,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftLeg": {
+     "bend": 0
     }
    }
   ]

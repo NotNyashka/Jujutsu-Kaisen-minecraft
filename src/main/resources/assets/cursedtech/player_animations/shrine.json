@@ -54,6 +54,47 @@
     }
    },
    {
+    "tick": 6,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "head": {
+     "pitch": 6,
+     "yaw": 0
+    }
+   },
+   {
+    "tick": 6,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "rightLeg": {
+     "bend": 17
+    }
+   },
+   {
+    "tick": 6,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "leftLeg": {
+     "bend": 17
+    }
+   },
+   {
+    "tick": 6,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "rightArm": {
+     "bend": 68
+    }
+   },
+   {
+    "tick": 6,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "leftArm": {
+     "bend": 68
+    }
+   },
+   {
     "tick": 32,
     "easing": "INOUTSINE",
     "turn": 0,
@@ -91,6 +132,98 @@
     "turn": 0,
     "body": {
      "pitch": 2
+    }
+   },
+   {
+    "tick": 38,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "head": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    }
+   },
+   {
+    "tick": 38,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "body": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    }
+   },
+   {
+    "tick": 38,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightArm": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    }
+   },
+   {
+    "tick": 38,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightArm": {
+     "bend": 0
+    }
+   },
+   {
+    "tick": 38,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftArm": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    }
+   },
+   {
+    "tick": 38,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftArm": {
+     "bend": 0
+    }
+   },
+   {
+    "tick": 38,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightLeg": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    }
+   },
+   {
+    "tick": 38,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "rightLeg": {
+     "bend": 0
+    }
+   },
+   {
+    "tick": 38,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftLeg": {
+     "pitch": 0,
+     "yaw": 0,
+     "roll": 0
+    }
+   },
+   {
+    "tick": 38,
+    "easing": "INOUTSINE",
+    "turn": 0,
+    "leftLeg": {
+     "bend": 0
     }
    }
   ]

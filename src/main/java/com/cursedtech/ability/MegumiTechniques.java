@@ -38,7 +38,7 @@ public final class MegumiTechniques {
         flat = flat.lengthSquared() < 1.0E-4 ? new Vec3d(0, 0, 1) : flat.normalize();
         HostileEntity nearest = null;
         double best = Double.MAX_VALUE;
-        for (HostileEntity h : w.getEntitiesByClass(HostileEntity.class, p.getBoundingBox().expand(16), LivingEntity::isAlive)) {
+        for (HostileEntity h : w.getEntitiesByClass(HostileEntity.class, p.getBoundingBox().expand(21), LivingEntity::isAlive)) {
             double d = h.squaredDistanceTo(p);
             if (d < best) {
                 best = d;
@@ -75,8 +75,8 @@ public final class MegumiTechniques {
             Vec3d c = dog.getPos();
             Fx.send(w, Fx.RING, c.add(0, 0.05, 0), 0x1A1030, 2.5f, 16);
             Fx.send(w, Fx.PILLAR, c, Vec3d.ZERO, white ? 0xC8C8E8 : DivineDogEntity.SHADOW_COLOR, 0.7f, 14, 0);
-            Tech.particle(w, ModParticles.SHADOW, c.add(0, 0.4, 0), 30, 0.45, 0.04);
-            Tech.particle(w, ParticleTypes.SQUID_INK, c.add(0, 0.3, 0), 10, 0.4, 0.03);
+            Tech.particle(w, ModParticles.SHADOW, c.add(0, 0.4, 0), 18, 0.45, 0.04);
+            Tech.particle(w, ParticleTypes.SQUID_INK, c.add(0, 0.3, 0), 6, 0.4, 0.03);
         }
         Tech.sound(w, p.getPos(), SoundEvents.ENTITY_WOLF_HOWL, 1.2f, 0.8f);
         Tech.sound(w, p.getPos(), ModSounds.SHADOW, 1f, 0.9f);
@@ -90,13 +90,13 @@ public final class MegumiTechniques {
             old.dismiss();
         }
         p.sendMessage(Text.translatable("msg.cursedtech.dogs_chant").formatted(Formatting.DARK_PURPLE, Formatting.ITALIC), true);
-        spawnDogs(p, 2, 900, false);
-        return true;
+        Fx.send(w, Fx.SPIRAL, p.getPos().add(0, 0.12, 0), Vec3d.ZERO, SHADOW, 2.6f, 10, 0);
+        return !spawnDogs(p, 2, 1140, false).isEmpty();
     }
 
     /** Nue: summon the thunder owl and ride it - fly where you look (W/S/A/D), sneak to dismiss. */
     public static boolean nue(ServerPlayerEntity p, PlayerState st) {
-        return summonNue(p, 300) != null;
+        return summonNue(p, 390) != null;
     }
 
     public static NueEntity summonNue(ServerPlayerEntity p, int life) {
@@ -107,12 +107,13 @@ public final class MegumiTechniques {
         if (nue == null) return null;
         nue.refreshPositionAndAngles(p.getX(), p.getY() + 0.3, p.getZ(), p.getYaw(), 0f);
         nue.bind(p, life);
-        w.spawnEntity(nue);
+        if (!w.spawnEntity(nue)) return null;
         p.startRiding(nue, true);
         Fx.send(w, Fx.RING, p.getPos(), SHADOW, 3.5f, 14);
+        Fx.send(w, Fx.PILLAR, p.getPos(), Vec3d.ZERO, SHADOW, 0.75f, 10, 0);
         Fx.send(w, Fx.BOLT, nue.getPos().add(0, 6, 0), new Vec3d(0, -5.2, 0), NueEntity.COLOR, 0.2f, 8, 0);
-        Tech.particle(w, ModParticles.SHADOW, p.getPos().add(0, 0.6, 0), 30, 1.2, 0.03);
-        Tech.particle(w, ParticleTypes.ELECTRIC_SPARK, p.getPos().add(0, 1.2, 0), 30, 1.5, 0.2);
+        Tech.particle(w, ModParticles.SHADOW, p.getPos().add(0, 0.6, 0), 20, 1.2, 0.03);
+        Tech.particle(w, ParticleTypes.ELECTRIC_SPARK, p.getPos().add(0, 1.2, 0), 16, 1.5, 0.2);
         Tech.sound(w, p.getPos(), SoundEvents.ENTITY_PHANTOM_FLAP, 2f, 0.6f);
         Tech.sound(w, p.getPos(), SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, 0.4f, 1.8f);
         Tech.sound(w, p.getPos(), ModSounds.SHADOW, 1f, 1f);
@@ -122,30 +123,33 @@ public final class MegumiTechniques {
     /** Sink into the shadows and burst out. */
     public static boolean shadowDive(ServerPlayerEntity p, PlayerState st) {
         ServerWorld w = p.getServerWorld();
-        p.addStatusEffect(new StatusEffectInstance(StatusEffects.INVISIBILITY, 80, 0, false, false, true));
-        p.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 80, 2, false, false, true));
-        p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 80, 1, false, false, true));
+        int duration = 96;
+        float radius = 6.5f;
+        p.addStatusEffect(new StatusEffectInstance(StatusEffects.INVISIBILITY, duration, 0, false, false, true));
+        p.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, duration, 2, false, false, true));
+        p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, duration, 1, false, false, true));
         Fx.send(w, Fx.RING, p.getPos().add(0, 0.05, 0), 0x120A20, 3f, 18);
-        Tech.particle(w, ModParticles.SHADOW, p.getPos().add(0, 0.4, 0), 40, 0.6, 0.04);
-        Tech.particle(w, ParticleTypes.SQUID_INK, p.getPos().add(0, 0.3, 0), 20, 0.6, 0.05);
+        Fx.send(w, Fx.SPIRAL, p.getPos().add(0, 0.1, 0), Vec3d.ZERO, SHADOW, 2.6f, 9, 0);
+        Tech.particle(w, ModParticles.SHADOW, p.getPos().add(0, 0.4, 0), 22, 0.6, 0.04);
+        Tech.particle(w, ParticleTypes.SQUID_INK, p.getPos().add(0, 0.3, 0), 12, 0.6, 0.05);
         Tech.sound(w, p.getPos(), SoundEvents.ENTITY_ENDERMAN_TELEPORT, 1f, 0.5f);
         Tech.sound(w, p.getPos(), ModSounds.SHADOW, 1f, 0.8f);
-        Scheduler.repeat(16, 5, i -> {
-            if (!Tech.alive(p)) return;
+        Scheduler.repeat(duration / 5, 5, i -> {
+            if (!Tech.alive(p) || p.getWorld() != w) return;
             Tech.particle(w, ModParticles.SHADOW, p.getPos().add(0, 0.1, 0), 4, 0.3, 0.01);
         });
-        Scheduler.later(80, () -> {
-            if (!Tech.alive(p)) return;
+        Scheduler.later(duration, () -> {
+            if (!Tech.alive(p) || p.getWorld() != w) return;
             Vec3d c = p.getPos();
-            Fx.send(w, Fx.RING, c.add(0, 0.1, 0), SHADOW, 5f, 14);
+            Fx.send(w, Fx.RING, c.add(0, 0.1, 0), SHADOW, radius, 14);
             Fx.send(w, Fx.PILLAR, c, Vec3d.ZERO, 0x2A1850, 1.0f, 16, 0);
-            Tech.particle(w, ModParticles.SHADOW, c.add(0, 1, 0), 60, 1.2, 0.08);
-            Tech.particle(w, ParticleTypes.SQUID_INK, c.add(0, 1, 0), 20, 1.2, 0.1);
+            Tech.particle(w, ModParticles.SHADOW, c.add(0, 1, 0), 30, 1.2, 0.08);
+            Tech.particle(w, ParticleTypes.SQUID_INK, c.add(0, 1, 0), 12, 1.2, 0.1);
             Tech.sound(w, c, SoundEvents.ENTITY_EVOKER_CAST_SPELL, 1f, 0.6f);
             Tech.sound(w, c, ModSounds.SHADOW, 1.2f, 0.6f);
-            for (LivingEntity e : Tech.around(w, c, 5, p)) {
-                e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 2));
-                Tech.hurt(e, p, 5f);
+            for (LivingEntity e : Tech.around(w, c, radius, p)) {
+                e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 75, 2));
+                Tech.hurt(e, p, 6.7f);
                 Tech.knockFrom(e, c, 0.6, 0.3);
             }
         });

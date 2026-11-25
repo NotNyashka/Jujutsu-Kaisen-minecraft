@@ -1,6 +1,7 @@
 package com.cursedtech.test;
 
 import com.cursedtech.ability.MegumiTechniques;
+import com.cursedtech.config.ModConfig;
 import com.cursedtech.domain.DomainManager;
 import com.cursedtech.entity.DivineDogEntity;
 import com.cursedtech.entity.NueEntity;
@@ -102,6 +103,8 @@ public class DomainBarrierTests implements FabricGameTest {
         boolean moveOut = DomainManager.canMoveTo(pig, c.add(R + 3, 0, 0));
         boolean moveIn = DomainManager.canMoveTo(pig, c.add(2, 0, 0));
         float hp = d.hp();
+        boolean crossing = DomainManager.blockProjectile(ctx.getWorld(), c.add(R + 2, 0, 0), c.add(R - 2, 0, 0), null, 0f);
+        ctx.assertTrue(crossing && d.hp() == hp, "a boundary check changed barrier health or missed the wall");
         boolean blockedIn = DomainManager.blockProjectile(ctx.getWorld(), c.add(R + 2, 0, 0), c.add(R - 2, 0, 0), null, 5f);
         float hpAfter = d.hp();
         boolean blockedOut = DomainManager.blockProjectile(ctx.getWorld(), c.add(R - 2, 0, 0), c.add(R + 2, 0, 0), pig, 5f);
@@ -140,6 +143,72 @@ public class DomainBarrierTests implements FabricGameTest {
         ctx.assertTrue(d2 != null, "the second domain did not open");
         DomainManager.hitBarrier(d2, wall, 1f, null, true);
         ctx.assertTrue(!d2.isActive(), "the Inverted Spear did not shatter the barrier");
+        PlayerStates.get(owner).lock = 0;
+        ctx.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, batchId = "cursedtech_expanded_radii")
+    public void expandedDomainsTrapOnlyTargetsInsideTheirRadius(TestContext ctx) {
+        Vec3d c = center(ctx);
+        ServerPlayerEntity owner = owner(ctx, c);
+        PigEntity inside = ctx.spawnEntity(EntityType.PIG, new BlockPos(5, 1, 4));
+        PigEntity outside = ctx.spawnEntity(EntityType.PIG, new BlockPos(6, 1, 4));
+        assertRadius(ctx, owner, c, inside, outside, DomainManager.Type.VOID, 19);
+        assertRadius(ctx, owner, c, inside, outside, DomainManager.Type.SHRINE, 28);
+        assertRadius(ctx, owner, c, inside, outside, DomainManager.Type.GARDEN, 18);
+        ctx.complete();
+    }
+
+    private static void assertRadius(TestContext ctx, ServerPlayerEntity owner, Vec3d center, PigEntity inside,
+                                     PigEntity outside, DomainManager.Type type, double radius) {
+        inside.setPosition(center.add(radius - 0.6, 0, 0));
+        outside.setPosition(center.add(radius + 0.6, 0, 0));
+        DomainManager.Domain d = DomainManager.open(owner, type, false);
+        ctx.assertTrue(d != null, "domain did not open");
+        try {
+            ctx.assertTrue(d.radius() == radius, "wrong radius for " + type.key);
+            ctx.assertTrue(d.isTrapped(inside), "target inside " + type.key + " was not trapped");
+            ctx.assertTrue(!d.isTrapped(outside), "target outside " + type.key + " was trapped");
+        } finally {
+            DomainManager.close(d, false);
+        }
+        ctx.assertTrue(!DomainManager.isTrapped(inside), "target remained trapped after domain closed");
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, batchId = "cursedtech_shrine_damage", tickLimit = 280)
+    public void shrineDealsStrongerPeriodicDamageAndExpires(TestContext ctx) {
+        Vec3d c = center(ctx);
+        ServerPlayerEntity owner = owner(ctx, c);
+        PigEntity pig = ctx.spawnEntity(EntityType.PIG, new BlockPos(5, 1, 4));
+        pig.setAiDisabled(true);
+        pig.setNoGravity(true);
+        float initialHealth = pig.getHealth();
+        DomainManager.Domain d = DomainManager.open(owner, DomainManager.Type.SHRINE, true);
+        ctx.assertTrue(d != null && d.isTrapped(pig), "target was not trapped in Shrine");
+        ctx.assertTrue(DomainManager.Type.SHRINE.duration == 240, "Shrine did not last for 12 seconds");
+        ctx.waitAndRun(14, () -> {
+            float expected = Math.min(initialHealth, ModConfig.get().shrineDps * 1.5f);
+            ctx.assertTrue(initialHealth - pig.getHealth() >= expected - 0.01f, "Shrine pulse damage did not increase");
+        });
+        ctx.waitAndRun(DomainManager.Type.SHRINE.duration + 3, () -> {
+            ctx.assertTrue(!d.isActive() && !DomainManager.hasDomain(owner.getUuid()), "expired Shrine is still active");
+            ctx.assertTrue(!DomainManager.isTrapped(pig), "expired Shrine still traps a target");
+            PlayerStates.get(owner).lock = 0;
+            ctx.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, batchId = "cursedtech_garden_cleanup")
+    public void shikigamiFromGardenDisappearWhenBarrierBreaks(TestContext ctx) {
+        Vec3d c = center(ctx);
+        ServerPlayerEntity owner = owner(ctx, c);
+        DomainManager.Domain d = DomainManager.open(owner, DomainManager.Type.GARDEN, true);
+        ctx.assertTrue(d != null, "Garden did not open");
+        List<DivineDogEntity> dogs = ctx.getWorld().getEntitiesByClass(DivineDogEntity.class, owner.getBoundingBox().expand(8),
+            dog -> dog.isFromDomain() && owner.getUuid().equals(dog.getOwnerUuid()));
+        ctx.assertTrue(dogs.size() == 4, "Garden did not summon four shikigami");
+        DomainManager.hitBarrier(d, c.add(d.radius(), 0, 0), 1f, null, true);
+        ctx.assertTrue(!d.isActive() && dogs.stream().allMatch(DivineDogEntity::isRemoved), "shikigami outlived the broken Garden");
         PlayerStates.get(owner).lock = 0;
         ctx.complete();
     }

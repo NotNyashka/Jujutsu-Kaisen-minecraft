@@ -6,6 +6,7 @@ import com.cursedtech.Tech;
 import com.cursedtech.ability.Ability;
 import com.cursedtech.ability.CharacterDef;
 import com.cursedtech.ability.Characters;
+import com.cursedtech.ability.YutaTechniques;
 import com.cursedtech.net.OpenSelectPayload;
 import com.cursedtech.net.SyncPayload;
 import com.cursedtech.config.ModConfig;
@@ -176,6 +177,7 @@ public final class PlayerStates {
                 return;
             }
         }
+        if (prev == Characters.YUTA) YutaTechniques.dismiss(p);
         p.setAttached(ModAttachments.CHARACTER, id);
         if (prev == null || p.isCreative()) {
             st.reset(def.maxEnergy());

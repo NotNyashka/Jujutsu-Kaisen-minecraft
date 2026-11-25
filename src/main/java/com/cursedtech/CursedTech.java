@@ -1,5 +1,6 @@
 package com.cursedtech;
 
+import com.cursedtech.ability.YutaTechniques;
 import com.cursedtech.config.ModConfig;
 import com.cursedtech.domain.DomainManager;
 import com.cursedtech.net.Network;
@@ -33,6 +34,7 @@ public class CursedTech implements ModInitializer {
         Network.init();
         Scheduler.init();
         PlayerStates.init();
+        YutaTechniques.init();
         DomainManager.init();
         ModCommands.init();
         LOGGER.info("Cursed techniques loaded: {} characters", com.cursedtech.ability.Characters.ALL.size());

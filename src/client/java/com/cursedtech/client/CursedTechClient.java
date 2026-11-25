@@ -8,6 +8,7 @@ import com.cursedtech.client.particle.SparkParticle;
 import com.cursedtech.client.render.DivineDogRenderer;
 import com.cursedtech.client.render.JogoRenderer;
 import com.cursedtech.client.render.NueRenderer;
+import com.cursedtech.client.render.RikaRenderer;
 import com.cursedtech.client.render.SpiritRenderer;
 import com.cursedtech.client.render.TechniqueProjectileRenderer;
 import com.cursedtech.client.screen.CharacterSelectScreen;
@@ -52,6 +53,7 @@ public class CursedTechClient implements ClientModInitializer {
             else ClientState.pendingSelect = payload.forced() ? 2 : 1;
         });
         PlayerAnims.init();
+        com.cursedtech.client.render.CursedClothingRenderer.init();
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             ClientState.reset();
             FxManager.clear();
@@ -63,10 +65,12 @@ public class CursedTechClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.JOGO, JogoRenderer::new);
         EntityRendererRegistry.register(ModEntities.DIVINE_DOG, DivineDogRenderer::new);
         EntityRendererRegistry.register(ModEntities.NUE, NueRenderer::new);
+        EntityRendererRegistry.register(ModEntities.RIKA, RikaRenderer::new);
         ParticleFactoryRegistry.getInstance().register(ModParticles.SHADOW, (FabricSpriteProvider sprites) -> new ShadowParticle.Factory(sprites));
         ParticleFactoryRegistry.getInstance().register(ModParticles.SPARK, (FabricSpriteProvider sprites) -> new SparkParticle.Factory(sprites));
 
         HudRenderCallback.EVENT.register(CursedHud::render);
+        WorldRenderEvents.START.register(FxManager::beginFrame);
         WorldRenderEvents.AFTER_ENTITIES.register(FxManager::render);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {

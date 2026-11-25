@@ -3,7 +3,7 @@
   "id": "cursedtech",
   "version": "${version}",
   "name": "Jujutsu: Cursed Techniques",
-  "description": "Магическая битва: проклятые техники. Персонажи Годжо, Сукуна, Мэгуми и Юдзи, 18 техник, расширения территории, радиальное меню, катаны и босс Дзёго.",
+  "description": "Магическая битва: пять персонажей, 23 проклятые техники, четыре 3D-территории, Рика, проклятые предметы и босс Дзёго.",
   "authors": ["notnyashka"],
   "contact": {},
   "license": "MIT",
@@ -12,7 +12,7 @@
   "entrypoints": {
     "main": ["com.cursedtech.CursedTech"],
     "client": ["com.cursedtech.client.CursedTechClient"],
-    "fabric-gametest": ["com.cursedtech.test.DomainBarrierTests"]
+    "fabric-gametest": ["com.cursedtech.test.DomainBarrierTests", "com.cursedtech.test.YutaTests"]
   },
   "mixins": [
     "cursedtech.mixins.json",

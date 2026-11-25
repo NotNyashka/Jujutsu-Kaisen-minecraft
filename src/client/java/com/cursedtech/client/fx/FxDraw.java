@@ -102,6 +102,21 @@ public final class FxDraw {
         }
     }
 
+    /** Draws a constant-radius, open-ended envelope around a directional hit volume. */
+    public static void tube(VertexConsumer vc, Matrix4f m, Vec3d from, Vec3d to, double radius, int color) {
+        Vec3d axis = to.subtract(from).normalize();
+        Vec3d u = perp(axis).multiply(radius);
+        Vec3d v = axis.crossProduct(u);
+        Vec3d previous = u;
+        int segments = 16;
+        for (int i = 1; i <= segments; i++) {
+            double angle = 2 * Math.PI * i / segments;
+            Vec3d offset = u.multiply(Math.cos(angle)).add(v.multiply(Math.sin(angle)));
+            quad(vc, m, from.add(previous), from.add(offset), to.add(offset), to.add(previous), color, color, true);
+            previous = offset;
+        }
+    }
+
     /** Jagged lightning polylines from center. */
     public static void bolts(VertexConsumer vc, Matrix4f m, Vec3d c, double radius, long seed, double width, int color, int count) {
         Random r = new Random(seed);

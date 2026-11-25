@@ -12,20 +12,18 @@ import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Util;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class CharacterSelectScreen extends Screen {
     private static final int CARD_W = 112, CARD_H = 182, GAP = 10;
     private final boolean forced;
     private final long opened = Util.getMeasuringTimeMs();
-    private final List<CharacterDef> defs = new ArrayList<>();
-    private final float[] hover = new float[8];
+    private final List<CharacterDef> defs = Characters.ALL;
+    private final float[] hover = new float[defs.size()];
 
     public CharacterSelectScreen(boolean forced) {
         super(Text.translatable("gui.cursedtech.select"));
         this.forced = forced;
-        for (CharacterDef d : Characters.ALL) defs.add(d);
     }
 
     @Override
@@ -50,9 +48,16 @@ public class CharacterSelectScreen extends Screen {
         }
     }
 
+    private int cardsWidth() {
+        return defs.size() * CARD_W + (defs.size() - 1) * GAP;
+    }
+
+    private float layoutScale() {
+        return Math.min(1f, Math.min((this.width - 12f) / cardsWidth(), this.height / 254f));
+    }
+
     private int cardX(int i) {
-        int total = defs.size() * CARD_W + (defs.size() - 1) * GAP;
-        return this.width / 2 - total / 2 + i * (CARD_W + GAP);
+        return this.width / 2 - cardsWidth() / 2 + i * (CARD_W + GAP);
     }
 
     private int cardY() {
@@ -60,6 +65,9 @@ public class CharacterSelectScreen extends Screen {
     }
 
     private int cardAt(double mx, double my) {
+        float scale = layoutScale();
+        mx = this.width / 2f + (mx - this.width / 2f) / scale;
+        my = this.height / 2f + (my - this.height / 2f) / scale;
         for (int i = 0; i < defs.size(); i++) {
             int x = cardX(i), y = cardY();
             if (mx >= x && mx < x + CARD_W && my >= y - 8 && my < y + CARD_H) return i;
@@ -72,6 +80,12 @@ public class CharacterSelectScreen extends Screen {
         super.render(ctx, mouseX, mouseY, delta);
         long now = Util.getMeasuringTimeMs();
         long el = now - opened;
+
+        float scale = layoutScale();
+        ctx.getMatrices().push();
+        ctx.getMatrices().translate(this.width / 2f, this.height / 2f, 0);
+        ctx.getMatrices().scale(scale, scale, 1f);
+        ctx.getMatrices().translate(-this.width / 2f, -this.height / 2f, 0);
 
         float ta = Math.min(1f, el / 400f);
         ctx.getMatrices().push();
@@ -121,11 +135,17 @@ public class CharacterSelectScreen extends Screen {
             ctx.getMatrices().scale(0.8f, 0.8f, 1f);
             int ly = 0;
             for (Ability a : d.abilities()) {
-                ctx.drawText(this.textRenderer, Text.literal("• ").append(Text.translatable("ability.cursedtech." + a.id())), 0, ly, ClientUtil.argb(0xDDDDEE, e), false);
+                String label = "• " + Text.translatable("ability.cursedtech." + a.id()).getString();
+                int available = (int) ((CARD_W - 16) / 0.8f);
+                if (this.textRenderer.getWidth(label) > available) {
+                    label = this.textRenderer.trimToWidth(label, available - this.textRenderer.getWidth("…")) + "…";
+                }
+                ctx.drawText(this.textRenderer, label, 0, ly, ClientUtil.argb(0xDDDDEE, e), false);
                 ly += 11;
             }
             ctx.getMatrices().pop();
         }
+        ctx.getMatrices().pop();
     }
 
     @Override

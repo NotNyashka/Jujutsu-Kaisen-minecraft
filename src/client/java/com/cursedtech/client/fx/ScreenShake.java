@@ -11,10 +11,15 @@ public final class ScreenShake {
 
     private ScreenShake() {}
 
+    public static void clear() {
+        intensity = 0;
+        ticks = 0;
+    }
+
     public static void add(float strength, int duration) {
         float current = ticks > 0 ? intensity * ticks / (float) total : 0f;
         if (strength >= current) {
-            intensity = Math.min(strength, 6f);
+            intensity = Math.min(strength, 2.6f);
             ticks = Math.max(1, duration);
             total = ticks;
         }

@@ -7,6 +7,7 @@ import com.cursedtech.Tech;
 import com.cursedtech.ability.MegumiTechniques;
 import com.cursedtech.ability.SukunaTechniques;
 import com.cursedtech.config.ModConfig;
+import com.cursedtech.entity.DivineDogEntity;
 import com.cursedtech.item.InvertedSpearItem;
 import com.cursedtech.net.DomainStatePayload;
 import com.cursedtech.registry.ModParticles;
@@ -68,9 +69,10 @@ import java.util.UUID;
  */
 public final class DomainManager {
     public enum Type {
-        VOID("void", 0x8FD8FF, 14, 200, Formatting.AQUA),
-        SHRINE("shrine", 0xC0101E, 16, 200, Formatting.DARK_RED),
-        GARDEN("garden", 0x3A2A7A, 14, 220, Formatting.DARK_PURPLE);
+        VOID("void", 0x8FD8FF, 19, 200, Formatting.AQUA),
+        SHRINE("shrine", 0xC0101E, 28, 240, Formatting.DARK_RED),
+        GARDEN("garden", 0x3A2A7A, 18, 220, Formatting.DARK_PURPLE),
+        SWORDS("swords", 0xE5AFE9, 20, 240, Formatting.LIGHT_PURPLE);
 
         public final String key;
         public final int color;
@@ -94,6 +96,7 @@ public final class DomainManager {
     private static final int NEWBORN_AGE = 5;
     private static final double REACH = 4.5;
     private static final int SWING_INTERVAL = 10;
+    private static final int SHRINE_PULSE_INTERVAL = 10;
 
     public static final class Domain {
         final UUID owner;
@@ -105,6 +108,8 @@ public final class DomainManager {
         final boolean effects;
         final float maxHp;
         final Set<UUID> trapped = new HashSet<>();
+        final float castYaw;
+        List<DivineDogEntity> gardenDogs = List.of();
         float hp;
         int age;
 
@@ -113,6 +118,7 @@ public final class DomainManager {
             this.ownerRef = owner;
             this.world = owner.getServerWorld();
             this.center = owner.getPos();
+            this.castYaw = owner.getYaw();
             this.type = type;
             this.fxId = Fx.newId();
             this.effects = effects;
@@ -176,6 +182,14 @@ public final class DomainManager {
         return false;
     }
 
+    public static boolean owns(ServerPlayerEntity p, Type type) {
+        if (p.isRemoved() || !p.isAlive()) return false;
+        for (Domain d : ACTIVE) {
+            if (d.owner.equals(p.getUuid()) && d.world == p.getServerWorld() && d.type == type) return true;
+        }
+        return false;
+    }
+
     public static List<Domain> active() {
         return Collections.unmodifiableList(ACTIVE);
     }
@@ -235,10 +249,10 @@ public final class DomainManager {
         if (!exempt(p)) d.trapped.add(p.getUuid());
         ACTIVE.add(d);
 
-        Fx.sendAll(w, Fx.DOME, d.center, new Vec3d(type.ordinal(), 0, 0), type.color, (float) r, type.duration, d.fxId);
-        Fx.send(w, Fx.RING, d.center.add(0, 0.1, 0), type.color, (float) r * 1.4f, 24);
-        Fx.flashArea(w, d.center, r * 2, type == Type.VOID ? 0xFFFFFF : 0x000000, 0.8f);
-        Fx.shake(w, d.center, 2.5f, 30, r * 2.5);
+        Fx.sendAll(w, Fx.DOME, d.center, domeMetadata(d), type.color, (float) r, type.duration, d.fxId);
+        Fx.send(w, Fx.RING, d.center.add(0, 0.1, 0), type.color, (float) r, 24);
+        Fx.flashArea(w, d.center, r * 1.4, type == Type.VOID ? 0xFFFFFF : type.color, 0.18f);
+        Fx.shake(w, d.center, 1.15f, 16, r * 1.8);
         Tech.sound(w, d.center, ModSounds.DOMAIN_OPEN, 3f, 1f);
         Tech.sound(w, d.center, SoundEvents.ENTITY_ELDER_GUARDIAN_CURSE, 2f, 0.6f);
         Tech.sound(w, d.center, SoundEvents.BLOCK_BEACON_ACTIVATE, 3f, 0.5f);
@@ -256,7 +270,7 @@ public final class DomainManager {
             }
             if (inside && sp != p) sp.sendMessage(trappedMsg, false);
         }
-        if (type == Type.GARDEN && effects) MegumiTechniques.spawnDogs(p, 4, type.duration + 100, true);
+        if (type == Type.GARDEN && effects) d.gardenDogs = MegumiTechniques.spawnDogs(p, 4, type.duration, true);
         broadcast(w);
         return d;
     }
@@ -269,11 +283,15 @@ public final class DomainManager {
     public static void close(Domain d, boolean burnout) {
         if (!ACTIVE.remove(d)) return;
         ServerWorld w = d.world;
+        d.trapped.clear();
+        for (DivineDogEntity dog : d.gardenDogs) {
+            if (!dog.isRemoved()) dog.dismiss();
+        }
         Fx.remove(w, d.fxId);
         Fx.send(w, Fx.RING, d.center.add(0, 0.2, 0), d.type.color, (float) d.type.radius, 18);
         Tech.sound(w, d.center, SoundEvents.BLOCK_GLASS_BREAK, 2f, 0.5f);
         Tech.sound(w, d.center, ModSounds.BARRIER_BREAK, 2.5f, 1f);
-        Tech.particle(w, ParticleTypes.END_ROD, d.center.add(0, 2, 0), 60, d.type.radius * 0.5, 0.05);
+        Tech.particle(w, ParticleTypes.END_ROD, d.center.add(0, 2, 0), 24, d.type.radius * 0.5, 0.05);
         ServerPlayerEntity o = d.ownerRef;
         int ticks = ModConfig.get().burnoutTicks;
         if (burnout && ticks > 0 && !o.isRemoved() && o.isAlive()) {
@@ -315,7 +333,7 @@ public final class DomainManager {
         Tech.sound(w, at, SoundEvents.BLOCK_GLASS_BREAK, 3f, 0.4f);
         Tech.sound(w, d.center, SoundEvents.ENTITY_GENERIC_EXPLODE, 1.5f, 0.6f);
         Tech.particle(w, ParticleTypes.END_ROD, at, 40, 1.0, 0.15);
-        Fx.shake(w, d.center, 2f, 15, d.type.radius * 3);
+        Fx.shake(w, d.center, 1.2f, 12, d.type.radius * 2);
         Text msg = Text.translatable("msg.cursedtech.barrier_broken").formatted(Formatting.GOLD, Formatting.BOLD);
         for (ServerPlayerEntity sp : w.getPlayers()) {
             if (sp.squaredDistanceTo(d.center) < d.type.radius * d.type.radius * 9) sp.sendMessage(msg, true);
@@ -351,7 +369,7 @@ public final class DomainManager {
         }
     }
 
-    /** Stops technique projectiles at the barrier. Hits from outside damage it. Returns true if blocked. */
+    /** Stops technique projectiles at the barrier. Power zero checks the boundary without feedback or damage. */
     public static boolean blockProjectile(ServerWorld w, Vec3d from, Vec3d to, Entity shooter, float power) {
         if (ACTIVE.isEmpty() || (shooter != null && exempt(shooter))) return false;
         for (Domain d : new ArrayList<>(ACTIVE)) {
@@ -360,6 +378,7 @@ public final class DomainManager {
             boolean inFrom = from.squaredDistanceTo(d.center) < r2;
             boolean inTo = to.squaredDistanceTo(d.center) < r2;
             if (inFrom == inTo) continue;
+            if (power <= 0f) return true;
             Vec3d at = intersect(from, to, d.center, d.type.radius);
             if (!inFrom) {
                 hitBarrier(d, at, power * 1.5f, shooter, false);
@@ -535,6 +554,16 @@ public final class DomainManager {
         for (ServerPlayerEntity p : w.getPlayers()) syncTo(p, false);
     }
 
+    /** Keeps late-arriving clients on the same scene timeline as players who saw the expansion. */
+    private static Vec3d domeMetadata(Domain d) {
+        double detail = switch (d.type) {
+            case VOID -> d.castYaw;
+            case SHRINE -> SHRINE_PULSE_INTERVAL;
+            default -> 0;
+        };
+        return new Vec3d(d.type.ordinal(), d.age, detail);
+    }
+
     private static void syncTo(ServerPlayerEntity p, boolean withFx) {
         if (p instanceof FakePlayer || p.isRemoved()) return;
         ServerWorld w = p.getServerWorld();
@@ -544,7 +573,7 @@ public final class DomainManager {
             list.add(new DomainStatePayload.Entry(d.fxId, d.center.x, d.center.y, d.center.z, (float) d.type.radius,
                 d.type.ordinal(), d.trapped.contains(p.getUuid()), d.hpFraction()));
             if (withFx) {
-                Fx.sendTo(p, Fx.DOME, d.center, new Vec3d(d.type.ordinal(), 0, 0), d.type.color, (float) d.type.radius,
+                Fx.sendTo(p, Fx.DOME, d.center, domeMetadata(d), d.type.color, (float) d.type.radius,
                     d.remaining(), d.fxId);
             }
         }
@@ -557,8 +586,8 @@ public final class DomainManager {
         ServerWorld w = d.world;
         Random rnd = w.getRandom();
         double r = d.type.radius;
-        if (d.age % 2 == 0) {
-            for (int i = 0; i < 6; i++) {
+        if (d.age % 3 == 0) {
+            for (int i = 0; i < 4; i++) {
                 double th = rnd.nextDouble() * Math.PI * 2;
                 double ph = rnd.nextDouble() * Math.PI * 0.5;
                 double rr = r * (0.3 + rnd.nextDouble() * 0.7);
@@ -567,6 +596,7 @@ public final class DomainManager {
                     case VOID -> Tech.particle(w, rnd.nextBoolean() ? ParticleTypes.END_ROD : ParticleTypes.ELECTRIC_SPARK, pos, 1, 0.1, 0.01);
                     case SHRINE -> Tech.dust(w, 0x8A0010, 1.5f, pos, 1, 0.1);
                     case GARDEN -> Tech.particle(w, ModParticles.SHADOW, pos.subtract(0, pos.y - d.center.y - 0.2, 0), 2, 0.4, 0.02);
+                    case SWORDS -> Tech.dust(w, d.type.color, 0.8f, pos, 1, 0.1);
                 }
             }
         }
@@ -577,26 +607,25 @@ public final class DomainManager {
         switch (d.type) {
             case VOID -> {
                 for (LivingEntity e : targets) {
-                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 10, 9, false, false, false));
-                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 10, 4, false, false, false));
-                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.MINING_FATIGUE, 10, 4, false, false, false));
-                    if (e instanceof ServerPlayerEntity) {
-                        e.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 60, 0, false, false, false));
-                    }
+                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 10, 10, false, false, false));
+                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 10, 6, false, false, false));
+                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.MINING_FATIGUE, 10, 5, false, false, false));
                     if (e instanceof MobEntity m) {
                         m.setTarget(null);
                         m.getNavigation().stop();
                     }
                     e.setVelocity(0, Math.min(0, e.getVelocity().y), 0);
                     e.velocityModified = true;
-                    if (d.age % 20 == 0) Tech.hurt(e, owner, 1.5f);
+                    if (d.age % 20 == 0) Tech.hurt(e, owner, 2f);
                 }
             }
             case SHRINE -> {
                 owner.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 20, 1, false, false, false));
-                if (d.age % 10 == 0) {
-                    // about shrineDps per second; respects i-frames; armor softens it by up to 50%.
-                    float base = ModConfig.get().shrineDps * 0.5f;
+                if (d.age % SHRINE_PULSE_INTERVAL == 0) {
+                    Fx.send(w, Fx.DOMAIN_PULSE, d.center, new Vec3d(d.age / SHRINE_PULSE_INTERVAL, 0, 0),
+                        d.type.color, 0, 0, d.fxId);
+                    // Respects invulnerability frames; armor softens the damage by up to 50%.
+                    float base = ModConfig.get().shrineDps * 3f * (SHRINE_PULSE_INTERVAL / 20f);
                     int fx = 0;
                     for (LivingEntity e : targets) {
                         float k = 1f - Math.min(20, e.getArmor()) / 40f;
@@ -609,25 +638,39 @@ public final class DomainManager {
                     }
                 }
                 if (d.age % 3 == 0) {
-                    Vec3d pos = d.center.add((rnd.nextDouble() - 0.5) * r * 1.6, rnd.nextDouble() * 4, (rnd.nextDouble() - 0.5) * r * 1.6);
+                    double angle = rnd.nextDouble() * Math.PI * 2;
+                    double dist = Math.sqrt(rnd.nextDouble()) * r * 0.9;
+                    Vec3d pos = d.center.add(Math.cos(angle) * dist, rnd.nextDouble() * 4, Math.sin(angle) * dist);
                     Fx.send(w, Fx.SLASH, pos, new Vec3d(rnd.nextDouble() - 0.5, rnd.nextDouble() - 0.5, rnd.nextDouble() - 0.5),
                         SukunaTechniques.CRIMSON, 1.5f + rnd.nextFloat() * 2, 6, 0);
-                    if (d.age % 9 == 0) Tech.cutBlocks(w, pos, 1.0, 1.5f, true);
-                    Tech.sound(w, pos, SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 0.6f, 1.2f + rnd.nextFloat() * 0.5f);
+                    if (d.age % 9 == 0) {
+                        Tech.cutBlocks(w, pos, 1.0, 1.5f, true);
+                        Tech.sound(w, pos, SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 0.6f, 1.2f + rnd.nextFloat() * 0.5f);
+                    }
                 }
             }
             case GARDEN -> {
                 owner.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 20, 1, false, false, false));
                 owner.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 20, 1, false, false, false));
                 for (LivingEntity e : targets) {
-                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 20, 2, false, false, false));
-                    if (e instanceof ServerPlayerEntity) {
-                        e.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 40, 0, false, false, false));
+                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 20, 3, false, false, false));
+                    if (d.age % 2 == 0) {
+                        Vec3d toward = d.center.subtract(e.getPos()).multiply(1, 0, 1);
+                        Vec3d v = e.getVelocity();
+                        Vec3d pull = toward.lengthSquared() > 0.36 ? toward.normalize().multiply(0.14) : Vec3d.ZERO;
+                        e.setVelocity(v.x * 0.72 + pull.x, v.y, v.z * 0.72 + pull.z);
+                        e.velocityModified = true;
                     }
                     if (d.age % 20 == 0) {
-                        Tech.hurt(e, owner, 2.5f);
-                        Tech.particle(w, ParticleTypes.SQUID_INK, e.getPos().add(0, 0.2, 0), 10, 0.3, 0.02);
+                        Tech.hurt(e, owner, 3.3f);
+                        Tech.particle(w, ParticleTypes.SQUID_INK, e.getPos().add(0, 0.2, 0), 6, 0.3, 0.02);
                     }
+                }
+            }
+            case SWORDS -> {
+                owner.addStatusEffect(new StatusEffectInstance(StatusEffects.HASTE, 12, 0, false, false, false));
+                for (LivingEntity e : targets) {
+                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 12, 0, false, false, false));
                 }
             }
         }

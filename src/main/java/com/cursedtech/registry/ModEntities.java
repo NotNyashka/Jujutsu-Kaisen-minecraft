@@ -5,6 +5,7 @@ import com.cursedtech.entity.CursedSpiritEntity;
 import com.cursedtech.entity.DivineDogEntity;
 import com.cursedtech.entity.JogoEntity;
 import com.cursedtech.entity.NueEntity;
+import com.cursedtech.entity.RikaEntity;
 import com.cursedtech.entity.TechniqueProjectileEntity;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.entity.EntityType;
@@ -43,6 +44,12 @@ public final class ModEntities {
             .dimensions(1.5f, 1.4f).passengerAttachments(1.05f).maxTrackingRange(10).trackingTickInterval(1).makeFireImmune()
             .build("nue"));
 
+    public static final EntityType<RikaEntity> RIKA = Registry.register(Registries.ENTITY_TYPE,
+        CursedTech.id("rika"),
+        EntityType.Builder.<RikaEntity>create(RikaEntity::new, SpawnGroup.MISC)
+            .dimensions(1.55f, 3.1f).maxTrackingRange(10).trackingTickInterval(2)
+            .build("rika"));
+
     private ModEntities() {}
 
     public static void init() {
@@ -50,5 +57,6 @@ public final class ModEntities {
         FabricDefaultAttributeRegistry.register(JOGO, JogoEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(DIVINE_DOG, DivineDogEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(NUE, NueEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(RIKA, RikaEntity.createAttributes());
     }
 }

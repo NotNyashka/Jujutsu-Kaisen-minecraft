@@ -3,10 +3,11 @@ package com.cursedtech.client.fx;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormats;
+import net.minecraft.util.Identifier;
 
 /**
  * Render layers for procedural effects, built from vanilla shader programs only (no custom shaders).
- * Neither layer writes depth, so overlapping translucent shells never cut holes into each other.
+ * Atmosphere and glow do not write depth. Domain scenery and shells use opaque passes.
  */
 public final class FxLayers extends RenderLayer {
     /** Additive glow (lightning program). */
@@ -26,6 +27,25 @@ public final class FxLayers extends RenderLayer {
             .program(COLOR_PROGRAM)
             .writeMaskState(COLOR_MASK)
             .transparency(TRANSLUCENT_TRANSPARENCY)
+            .cull(DISABLE_CULLING)
+            .build(false));
+
+    static final RenderLayer DOMAIN_SHELL = RenderLayer.of("cursedtech_domain_shell", VertexFormats.POSITION_COLOR,
+        VertexFormat.DrawMode.QUADS, 65536, false, false,
+        RenderLayer.MultiPhaseParameters.builder()
+            .program(COLOR_PROGRAM)
+            .transparency(NO_TRANSPARENCY)
+            .depthTest(LEQUAL_DEPTH_TEST)
+            .writeMaskState(ALL_MASK)
+            .cull(DISABLE_CULLING)
+            .build(false));
+
+    static final RenderLayer DOMAIN_SOLID = RenderLayer.of("cursedtech_domain_solid", VertexFormats.POSITION_COLOR_TEXTURE_LIGHT,
+        VertexFormat.DrawMode.QUADS, 65536, false, false,
+        RenderLayer.MultiPhaseParameters.builder()
+            .program(POSITION_COLOR_TEXTURE_LIGHTMAP_PROGRAM)
+            .texture(new Texture(Identifier.of("cursedtech", "textures/effect/domain_materials.png"), false, false))
+            .writeMaskState(ALL_MASK)
             .cull(DISABLE_CULLING)
             .build(false));
 

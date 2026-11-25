@@ -2,6 +2,7 @@ package com.cursedtech.entity;
 
 import com.cursedtech.Fx;
 import com.cursedtech.Tech;
+import com.cursedtech.item.CursedClothingItem;
 import com.cursedtech.domain.DomainManager;
 import com.cursedtech.registry.ModEntities;
 import net.minecraft.block.BlockState;
@@ -99,7 +100,7 @@ public class TechniqueProjectileEntity extends ProjectileEntity {
 
     private void damageTarget(LivingEntity e, float amount) {
         e.timeUntilRegen = 0;
-        e.damage(source(), amount);
+        e.damage(source(), CursedClothingItem.reduceTechniqueDamage(e, amount));
     }
 
     @Override
@@ -111,7 +112,11 @@ public class TechniqueProjectileEntity extends ProjectileEntity {
         World w = getWorld();
         if (w instanceof ServerWorld sw) {
             if (age > life) {
-                if (getKind() == RED || getKind() == FIRE_ARROW) impact(sw, pos, null);
+                switch (getKind()) {
+                    case RED, FIRE_ARROW -> impact(sw, pos, null);
+                    case PURPLE -> Fx.send(sw, Fx.RING, pos, 0xA040FF, (float) hitRadius(), 9);
+                    case SLASH -> Fx.send(sw, Fx.SLASH, pos, vel, 0xE0303A, getFxScale() * 0.75f, 6, 0);
+                }
                 discard();
                 return;
             }
@@ -120,7 +125,7 @@ public class TechniqueProjectileEntity extends ProjectileEntity {
                 return;
             }
             int kind = getKind();
-            double radius = 0.45 * getFxScale() + 0.3;
+            double radius = hitRadius();
             Box box = getBoundingBox().stretch(vel).expand(radius);
             for (LivingEntity e : sw.getEntitiesByClass(LivingEntity.class, box, this::isTarget)) {
                 Vec3d c = e.getPos().add(0, e.getHeight() * 0.5, 0);
@@ -129,6 +134,8 @@ public class TechniqueProjectileEntity extends ProjectileEntity {
                     if (hit.add(e.getUuid())) {
                         damageTarget(e, power);
                         Tech.push(e, vel.normalize().multiply(1.2).add(0, 0.3, 0));
+                        Fx.send(sw, Fx.RING, c, 0xA040FF, (float) radius, 8);
+                        Tech.particle(sw, ParticleTypes.ELECTRIC_SPARK, c, 5, 0.3, 0.13);
                     }
                 } else if (kind == SLASH || kind == KATANA) {
                     if (hit.add(e.getUuid())) {
@@ -170,23 +177,27 @@ public class TechniqueProjectileEntity extends ProjectileEntity {
         setPosition(next.x, next.y, next.z);
     }
 
+    private double hitRadius() {
+        return 0.45 * getFxScale() + 0.3;
+    }
+
     private void trail(ServerWorld sw, Vec3d pos) {
         float s = getFxScale();
         switch (getKind()) {
             case RED -> {
-                Tech.dust(sw, 0xFF2A3A, 1.6f, pos, 3, 0.15 * s);
-                Tech.particle(sw, ParticleTypes.ELECTRIC_SPARK, pos, 2, 0.2, 0.05);
+                Tech.dust(sw, 0xFF2A3A, 1.6f, pos, 2, 0.15 * s);
+                Tech.particle(sw, ParticleTypes.ELECTRIC_SPARK, pos, 1, 0.2, 0.05);
             }
             case PURPLE -> {
-                Tech.dust(sw, 0xA040FF, 3f, pos, 10, 0.6 * s);
-                Tech.particle(sw, ParticleTypes.REVERSE_PORTAL, pos, 15, s, 0.1);
-                Tech.particle(sw, ParticleTypes.END_ROD, pos, 3, s * 0.6, 0.05);
-                if (age % 4 == 0) Fx.shake(sw, pos, 0.8f, 6, 14);
+                Tech.dust(sw, 0xA040FF, 2.5f, pos, 5, 0.4 * s);
+                Tech.particle(sw, ParticleTypes.REVERSE_PORTAL, pos, 5, s * 0.6, 0.1);
+                if (age % 3 == 0) Tech.particle(sw, ParticleTypes.END_ROD, pos, 2, s * 0.4, 0.05);
+                if (age % 8 == 0) Fx.shake(sw, pos, 0.42f, 5, 10);
             }
             case SLASH -> Tech.dust(sw, 0xB0101A, 1.0f, pos, 2, 0.2);
             case FIRE_ARROW -> {
-                Tech.particle(sw, ParticleTypes.FLAME, pos, 8, 0.25, 0.03);
-                Tech.particle(sw, ParticleTypes.LAVA, pos, 1, 0.1, 0);
+                Tech.particle(sw, ParticleTypes.FLAME, pos, 5, 0.25, 0.03);
+                if (age % 2 == 0) Tech.particle(sw, ParticleTypes.LAVA, pos, 1, 0.1, 0);
                 Tech.particle(sw, ParticleTypes.LARGE_SMOKE, pos, 1, 0.1, 0.01);
             }
             case FIRE -> Tech.particle(sw, ParticleTypes.FLAME, pos, 4, 0.15, 0.02);
@@ -199,23 +210,25 @@ public class TechniqueProjectileEntity extends ProjectileEntity {
         Entity owner = getOwner();
         switch (getKind()) {
             case RED -> {
-                Fx.send(sw, Fx.RING, at, 0xFF2A3A, 7f, 14);
+                float radius = 8f;
+                Fx.send(sw, Fx.RING, at, 0xFF2A3A, radius, 14);
                 Fx.send(sw, Fx.SPHERE, at, Vec3d.ZERO, 0xFF2A3A, 2.2f, 8, 0);
-                Fx.shake(sw, at, 2.2f, 14, 28);
+                Fx.shake(sw, at, 1.3f, 11, 22);
                 sw.createExplosion(this, at.x, at.y, at.z, 2.5f, World.ExplosionSourceType.MOB);
-                for (LivingEntity e : Tech.around(sw, at, 6, owner)) {
+                for (LivingEntity e : Tech.around(sw, at, radius, owner)) {
                     damageTarget(e, power);
-                    Tech.knockFrom(e, at, 1.9, 0.55);
+                    Tech.knockFrom(e, at, 2.25, 0.6);
                 }
             }
             case FIRE_ARROW -> {
+                float radius = 9.25f;
                 Fx.send(sw, Fx.PILLAR, at.subtract(0, 1, 0), Vec3d.ZERO, 0xFF7A1A, 3f, 40, 0);
                 Fx.send(sw, Fx.SPHERE, at, Vec3d.ZERO, 0xFF7A1A, 3.5f, 14, 0);
-                Fx.send(sw, Fx.RING, at, 0xFF5A00, 10f, 20);
-                Fx.flashArea(sw, at, 30, 0xFF8800, 0.4f);
-                Fx.shake(sw, at, 3f, 25, 40);
-                sw.createExplosion(this, at.x, at.y, at.z, 4f, true, World.ExplosionSourceType.MOB);
-                for (LivingEntity e : Tech.around(sw, at, 7, owner)) {
+                Fx.send(sw, Fx.RING, at, 0xFF5A00, radius, 20);
+                Fx.flashArea(sw, at, 18, 0xFF8800, 0.25f);
+                Fx.shake(sw, at, 1.65f, 14, 29);
+                sw.createExplosion(this, at.x, at.y, at.z, 4f, Tech.griefing(sw), World.ExplosionSourceType.MOB);
+                for (LivingEntity e : Tech.around(sw, at, radius, owner)) {
                     damageTarget(e, power);
                     e.setOnFireFor(8f);
                 }
