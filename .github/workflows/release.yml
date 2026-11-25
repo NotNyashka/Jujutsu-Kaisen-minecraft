@@ -16,9 +16,7 @@ jobs:
           java-version: '21'
           distribution: 'microsoft'
       - uses: gradle/actions/setup-gradle@v5
-        with:
-          gradle-version: '8.14.3'
-      - run: gradle build --stacktrace
+      - run: ./gradlew build --stacktrace
       - uses: softprops/action-gh-release@v2
         with:
           files: build/libs/*.jar
